@@ -21,3 +21,4 @@ projects/*/questions.json
 jobs.json
 config.json.bak
 .bot_profile.json
+projects/*/config.json

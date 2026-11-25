@@ -1,0 +1,16 @@
+{
+  "found": true,
+  "bugs": {
+    "critical": 1
+  },
+  "cases": {
+    "pass": 0,
+    "fail": 0,
+    "blocked": 12
+  },
+  "summary": "Перевірку виконати не вдалося: `https://unoc-dev.uar.net/` повертає **HTTP 403 Forbidden** (nginx/1.10.3), форма входу не відкривається. Дві спроби з паузою 20 с дали той самий результат. Жоден кейс не виконано, тому якість змін не оцінено.\nЛічильник: 1 баг (critical, блокер середовища), кейсів: 0 pass / 0 fail / 12 blocked.\nСпершу відновити доступ",
+  "date": "25.11 23:45",
+  "sha": "",
+  "minutes": 1,
+  "report": "/Users/sergey/Work/qa-agent/projects/unoc/reports/2026-11-25_2344_manual/report.md"
+}

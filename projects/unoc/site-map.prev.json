@@ -1,0 +1,319 @@
+{
+ "crawl_id": "mwwa1kruwjj9",
+ "generated": "2026-11-25T15:27:14.877Z",
+ "base_url": "https://unoc-dev.uar.net",
+ "authenticated": true,
+ "complete": true,
+ "stop_reason": "done",
+ "error": "",
+ "duration_ms": 2643,
+ "max_pages": 40,
+ "max_depth": 3,
+ "templates": [],
+ "skipped": {
+  "external": 0,
+  "file": 0,
+  "unsafe": [],
+  "limit": 0,
+  "variants": 0,
+  "templates": 0
+ },
+ "spa_enabled": false,
+ "allowed_posts": [],
+ "blocked_endpoints": [],
+ "post_analysis": [],
+ "pages": [
+  {
+   "path": "/",
+   "url": "https://unoc-dev.uar.net/",
+   "status": 200,
+   "kind": "spa-shell",
+   "title": "DEV · Network Management System",
+   "h1": 0,
+   "lang": "",
+   "depth": 0,
+   "found_on": "",
+   "reach_path": [
+    {
+     "path": "/",
+     "via": ""
+    }
+   ],
+   "requested_urls": [],
+   "redirect_chain": [],
+   "redirected_to": "",
+   "template": "/",
+   "load_ms": 2027,
+   "attempts": 1,
+   "error": "",
+   "error_kind": "",
+   "login_wall": false,
+   "framework": "extjs",
+   "viewport_meta": true,
+   "forms": [],
+   "loose_fields": [],
+   "buttons": [
+    {
+     "text": "Моніторинг Мережі",
+     "type": "",
+     "disabled": false,
+     "inForm": false,
+     "visible": true,
+     "controls": "",
+     "opens": ""
+    },
+    {
+     "text": "Обладнання",
+     "type": "",
+     "disabled": false,
+     "inForm": false,
+     "visible": true,
+     "controls": "",
+     "opens": ""
+    },
+    {
+     "text": "DHCP",
+     "type": "",
+     "disabled": false,
+     "inForm": false,
+     "visible": true,
+     "controls": "",
+     "opens": ""
+    },
+    {
+     "text": "Користувачі",
+     "type": "",
+     "disabled": false,
+     "inForm": false,
+     "visible": true,
+     "controls": "",
+     "opens": ""
+    },
+    {
+     "text": "Адреси координат",
+     "type": "",
+     "disabled": false,
+     "inForm": false,
+     "visible": true,
+     "controls": "",
+     "opens": ""
+    },
+    {
+     "text": "Майданчики",
+     "type": "",
+     "disabled": false,
+     "inForm": false,
+     "visible": true,
+     "controls": "",
+     "opens": ""
+    },
+    {
+     "text": "Канали",
+     "type": "",
+     "disabled": false,
+     "inForm": false,
+     "visible": true,
+     "controls": "",
+     "opens": ""
+    },
+    {
+     "text": "Система Заявок",
+     "type": "",
+     "disabled": false,
+     "inForm": false,
+     "visible": true,
+     "controls": "",
+     "opens": ""
+    },
+    {
+     "text": "Система Оплат",
+     "type": "",
+     "disabled": false,
+     "inForm": false,
+     "visible": true,
+     "controls": "",
+     "opens": ""
+    },
+    {
+     "text": "Адміністрування",
+     "type": "",
+     "disabled": false,
+     "inForm": false,
+     "visible": true,
+     "controls": "",
+     "opens": ""
+    },
+    {
+     "text": "Asterisk",
+     "type": "",
+     "disabled": false,
+     "inForm": false,
+     "visible": true,
+     "controls": "",
+     "opens": ""
+    },
+    {
+     "text": "Особисті дані",
+     "type": "",
+     "disabled": false,
+     "inForm": false,
+     "visible": true,
+     "controls": "",
+     "opens": ""
+    },
+    {
+     "text": "Admin Users",
+     "type": "",
+     "disabled": false,
+     "inForm": false,
+     "visible": true,
+     "controls": "",
+     "opens": ""
+    },
+    {
+     "text": "Radius Log",
+     "type": "",
+     "disabled": false,
+     "inForm": false,
+     "visible": true,
+     "controls": "",
+     "opens": ""
+    },
+    {
+     "text": "Вебсайт",
+     "type": "",
+     "disabled": false,
+     "inForm": false,
+     "visible": true,
+     "controls": "",
+     "opens": ""
+    },
+    {
+     "text": "Сховати меню",
+     "type": "",
+     "disabled": false,
+     "inForm": false,
+     "visible": true,
+     "controls": "",
+     "opens": ""
+    },
+    {
+     "text": "Вийти",
+     "type": "",
+     "disabled": false,
+     "inForm": false,
+     "visible": true,
+     "controls": "",
+     "opens": ""
+    }
+   ],
+   "headings": [],
+   "links": [],
+   "link_count": 0,
+   "tables": [],
+   "pagination": false,
+   "search": 0,
+   "filters": 0,
+   "empty_state": false,
+   "dialogs": 0,
+   "iframes": 0,
+   "console_errors": [],
+   "failed_requests": [],
+   "blocked_requests": [],
+   "blocked_effects": [],
+   "blocked_navigation": [],
+   "unsafe_links": [],
+   "risk": {
+    "destructive": [
+     "Вийти"
+    ],
+    "auth": true,
+    "payment": true,
+    "upload": false,
+    "state_changing_links": 0
+   },
+   "route": "",
+   "state_id": "",
+   "state_kind": "",
+   "nav_path": [],
+   "load_state": "",
+   "tabs": [],
+   "requests": [],
+   "modal": null,
+   "spa": {},
+   "allowed_posts": [],
+   "api_samples": [
+    {
+     "method": "GET",
+     "endpoint": "/generatedFiles/desktop.json",
+     "status": 200,
+     "own": true,
+     "content_type": "application/json",
+     "bytes": 1996,
+     "json_keys": [
+      "packages",
+      "js",
+      "css",
+      "cache",
+      "fashion",
+      "name",
+      "namespace",
+      "version",
+      "framework",
+      "bypass_lp",
+      "template",
+      "loader",
+      "id",
+      "toolkit",
+      "theme",
+      "profile",
+      "appCacheEnabled",
+      "hash",
+      "resources"
+     ]
+    },
+    {
+     "method": "GET",
+     "endpoint": "/maps/api/mapsjs/:slug",
+     "status": 200,
+     "own": false,
+     "content_type": "application/json"
+    },
+    {
+     "method": "GET",
+     "endpoint": "/ej/getListModules",
+     "status": 200,
+     "own": true,
+     "content_type": "text/html"
+    },
+    {
+     "method": "GET",
+     "endpoint": "/ej/tbls/unoc_positions_mine",
+     "status": 200,
+     "own": true,
+     "content_type": "application/json",
+     "bytes": 41,
+     "json_keys": [
+      "success",
+      "total",
+      "data"
+     ]
+    },
+    {
+     "method": "GET",
+     "endpoint": "/ej/getmodpermissions",
+     "status": 200,
+     "own": true,
+     "content_type": "text/html"
+    },
+    {
+     "method": "GET",
+     "endpoint": "/ej/version",
+     "status": 200,
+     "own": false,
+     "content_type": "application/json"
+    }
+   ]
+  }
+ ]
+}

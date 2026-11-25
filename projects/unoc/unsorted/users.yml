@@ -1,0 +1,96 @@
+- application [ref=e4]:
+  - generic [ref=e25]:
+    - generic [ref=e26]: DEV
+    - generic [ref=e27]:
+      - generic [ref=e28]: Кравчишин Максим
+      - generic [ref=e29]: maks1234
+  - button " Моніторинг Мережі" [ref=e30] [cursor=pointer]:
+    - text: 
+    - generic [ref=e31]: Моніторинг Мережі
+  - button " Обладнання" [ref=e32] [cursor=pointer]:
+    - text: 
+    - generic [ref=e33]: Обладнання
+  - button " DHCP" [ref=e34] [cursor=pointer]:
+    - text: 
+    - generic [ref=e35]: DHCP
+  - button " Користувачі" [active] [ref=e36] [cursor=pointer]:
+    - text: 
+    - generic [ref=e37]: Користувачі
+  - button " Адреси координат" [ref=e38] [cursor=pointer]:
+    - text: 
+    - generic [ref=e39]: Адреси координат
+  - button " Майданчики" [ref=e40] [cursor=pointer]:
+    - text: 
+    - generic [ref=e41]: Майданчики
+  - button " Канали" [ref=e42] [cursor=pointer]:
+    - text: 
+    - generic [ref=e43]: Канали
+  - button " Система Заявок" [ref=e44] [cursor=pointer]:
+    - text: 
+    - generic [ref=e45]: Система Заявок
+  - button " Система Оплат" [ref=e46] [cursor=pointer]:
+    - text: 
+    - generic [ref=e47]: Система Оплат
+  - button " Адміністрування" [ref=e48] [cursor=pointer]:
+    - text: 
+    - generic [ref=e49]: Адміністрування
+  - button " Asterisk" [ref=e50] [cursor=pointer]:
+    - text: 
+    - generic [ref=e51]: Asterisk
+  - button " Особисті дані" [ref=e52] [cursor=pointer]:
+    - text: 
+    - generic [ref=e53]: Особисті дані
+  - button " Admin Users" [ref=e54] [cursor=pointer]:
+    - text: 
+    - generic [ref=e55]: Admin Users
+  - button " Radius Log" [ref=e56] [cursor=pointer]:
+    - text: 
+    - generic [ref=e57]: Radius Log
+  - button " Вебсайт" [ref=e58] [cursor=pointer]:
+    - text: 
+    - generic [ref=e59]: Вебсайт
+  - button " Вийти" [ref=e61] [cursor=pointer]:
+    - text: 
+    - generic [ref=e62]: Вийти
+  - tabpanel [ref=e597]:
+    - tablist [ref=e598]:
+      - tab " Пошук" [selected] [ref=e599] [cursor=pointer]:
+        - text: 
+        - generic [ref=e600]: Пошук
+      - tab " Точки включення" [ref=e601] [cursor=pointer]:
+        - text: 
+        - generic [ref=e602]: Точки включення
+    - tabpanel " Пошук" [ref=e603]:
+      - form [ref=e604]:
+        - radiogroup [ref=e605]:
+          - radio "Інтернет" [checked]
+          - generic [ref=e606] [cursor=pointer]: Інтернет
+          - radio "Домен"
+          - generic [ref=e607] [cursor=pointer]: Домен
+          - radio "Всі"
+          - generic [ref=e608] [cursor=pointer]: Всі
+        - generic [ref=e609]: "Оператор:"
+        - combobox "Оператор:" [ref=e611]: Рівне
+        - text: 
+        - generic [ref=e612]: "Параметр:"
+        - combobox "Параметр:" [ref=e614]: Номер угоди
+        - text: 
+        - textbox [ref=e615]:
+          - /placeholder: Значення для пошуку
+        - text: 
+        - button " Пошук" [ref=e616] [cursor=pointer]:
+          - text: 
+          - generic [ref=e617]: Пошук
+        - button " Створити Угоду" [ref=e619] [cursor=pointer]:
+          - text: 
+          - generic [ref=e620]: Створити Угоду
+      - grid [ref=e621]:
+        - rowgroup [ref=e622]:
+          - row [ref=e623]:
+            - columnheader "Угода" [ref=e624]
+            - columnheader "Дата підключення" [ref=e625]
+            - columnheader "Назва" [ref=e626]
+            - columnheader "Дилер" [ref=e627]
+            - columnheader "Місто" [ref=e628]
+        - rowgroup [ref=e629]:
+          - generic [ref=e630]: Немає даних для відображення

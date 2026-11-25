@@ -1,0 +1,34 @@
+{
+  "specs": {
+    "specs/jstatic/tc-004-jstatic-blocks.spec.ts": {
+      "title": "Конфігурація JStatic показує блоки Radius, CoA, Точки включення, Інформація з роутера",
+      "tc": "TC-004",
+      "area": "Конфігурація JStatic",
+      "created": "2026-11-19T14:58:37",
+      "source_run": "2026-11-19_1451_ce15382f",
+      "last_status": "passed",
+      "last_run": "2026-11-19T15:10:04",
+      "fail_streak": 0
+    },
+    "specs/smoke/tc-007-login-search.spec.ts": {
+      "title": "Smoke: логін і відкриття модуля «Користувачі», пошук угоди 10000001",
+      "tc": "TC-007",
+      "area": "Smoke",
+      "created": "2026-11-19T14:58:37",
+      "source_run": "2026-11-19_1451_ce15382f",
+      "last_status": "passed",
+      "last_run": "2026-11-19T15:10:04",
+      "fail_streak": 0
+    },
+    "specs/customer/tc-003-service-tickets-tab.spec.ts": {
+      "title": "Вкладка «Заявки» сервісу: колонки та завантаження списку",
+      "tc": "TC-003",
+      "area": "Заявки / Користувачі",
+      "created": "2026-11-19T15:15:55",
+      "source_run": "2026-11-19_1509_b7859b3d",
+      "last_status": "passed",
+      "last_run": "2026-11-19T15:15:55",
+      "fail_streak": 0
+    }
+  }
+}

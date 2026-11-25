@@ -1,0 +1,241 @@
+{
+ "schema_version": 1,
+ "run_id": "2026-11-25_144747",
+ "project": "unoc",
+ "base_url": "https://unoc-dev.uar.net",
+ "started": "2026-11-25T14:47:47",
+ "finished": "2026-11-25T14:47:50",
+ "plan": {
+  "generated": "2026-11-25T14:47:47",
+  "crawl_id": "mww4cif47eze",
+  "total": 5
+ },
+ "limits": {
+  "max_cases": 60,
+  "case_timeout_sec": 45.0,
+  "budget_min": 10.0,
+  "retries": 1,
+  "allowed_hosts": []
+ },
+ "run_problem": "",
+ "counts": {
+  "total": 5,
+  "by_status": {
+   "passed": 1,
+   "failed": 0,
+   "blocked": 0,
+   "skipped": 4,
+   "error": 0
+  },
+  "by_priority": {
+   "P0": {
+    "passed": 0,
+    "failed": 0,
+    "blocked": 0,
+    "skipped": 1,
+    "error": 0
+   },
+   "P1": {
+    "passed": 0,
+    "failed": 0,
+    "blocked": 0,
+    "skipped": 1,
+    "error": 0
+   },
+   "P2": {
+    "passed": 0,
+    "failed": 0,
+    "blocked": 0,
+    "skipped": 2,
+    "error": 0
+   },
+   "P3": {
+    "passed": 1,
+    "failed": 0,
+    "blocked": 0,
+    "skipped": 0,
+    "error": 0
+   }
+  },
+  "by_failure_class": {
+   "policy": 4
+  }
+ },
+ "results": [
+  {
+   "plan_id": "TP-SMK-3141c9de",
+   "title": "Відкриття сторінки /",
+   "page": "/",
+   "category": "smoke",
+   "priority": "P0",
+   "status": "skipped",
+   "failure_class": "policy",
+   "failure_reason": "Очікуваний результат невідомий (needs_human_review): потрібна людина",
+   "skip_reason": "needs_human_review",
+   "expected": [
+    "Сторінка відкривається зі статусом 200 і залишається на /",
+    "Заголовок сторінки не порожній",
+    "На сторінці під час обходу були помилки консолі (1): чи це очікувано, невідомо",
+    "Немає запитів із кодом 4xx/5xx і збоїв мережі"
+   ],
+   "actual": "",
+   "attempts": 0,
+   "assertions": [],
+   "steps_completed": [],
+   "console_errors": [],
+   "network_errors": [],
+   "screenshot": null,
+   "log": null
+  },
+  {
+   "plan_id": "TP-SMK-e0650cfc",
+   "title": "SPA: основні розділи інтерфейсу",
+   "page": "/",
+   "category": "smoke",
+   "priority": "P1",
+   "status": "skipped",
+   "failure_class": "policy",
+   "failure_reason": "Очікуваний результат невідомий (needs_human_review): потрібна людина",
+   "skip_reason": "needs_human_review",
+   "expected": [
+    "Розділи SPA відкриваються кнопками, обхід їх не бачив: очікувані результати невідомі"
+   ],
+   "actual": "",
+   "attempts": 0,
+   "assertions": [],
+   "steps_completed": [],
+   "console_errors": [],
+   "network_errors": [],
+   "screenshot": null,
+   "log": null
+  },
+  {
+   "plan_id": "TP-REG-a75a4041",
+   "title": "Небезпечні дії на сторінці: Вийти",
+   "page": "/",
+   "category": "regression",
+   "priority": "P2",
+   "status": "skipped",
+   "failure_class": "policy",
+   "failure_reason": "Кейс destructive: рушій його ніколи не виконує",
+   "skip_reason": "destructive",
+   "expected": [
+    "Чи вимагає сайт підтвердження перед видаленням чи скасуванням, у site-map не описано"
+   ],
+   "actual": "",
+   "attempts": 0,
+   "assertions": [],
+   "steps_completed": [],
+   "console_errors": [],
+   "network_errors": [],
+   "screenshot": null,
+   "log": null
+  },
+  {
+   "plan_id": "TP-REG-d1209021",
+   "title": "Оплата на сторінці /",
+   "page": "/",
+   "category": "regression",
+   "priority": "P2",
+   "status": "skipped",
+   "failure_class": "policy",
+   "failure_reason": "Кейс destructive: рушій його ніколи не виконує",
+   "skip_reason": "destructive",
+   "expected": [
+    "Поведінка оплати в тестовому режимі у site-map не описана"
+   ],
+   "actual": "",
+   "attempts": 0,
+   "assertions": [],
+   "steps_completed": [],
+   "console_errors": [],
+   "network_errors": [],
+   "screenshot": null,
+   "log": null
+  },
+  {
+   "plan_id": "TP-QLT-cb3e7fb7",
+   "title": "Базова якість сторінки типу /",
+   "page": "/",
+   "category": "quality",
+   "priority": "P3",
+   "expected": [
+    "Заголовок сторінки не порожній",
+    "На 1440x900 немає горизонтального переповнення й елементів поза межами екрана",
+    "На 390x844 немає горизонтального переповнення й елементів поза межами екрана"
+   ],
+   "attempt": 1,
+   "started": "2026-11-25T12:47:47.589Z",
+   "status": "passed",
+   "failure_class": "",
+   "failure_reason": "",
+   "assertions": [
+    {
+     "status": "passed",
+     "expected": "непорожній title",
+     "actual": "DEV · Network Management System",
+     "type": "title_non_empty",
+     "basis": "site-map"
+    },
+    {
+     "status": "passed",
+     "expected": "без горизонтального скролу при 1440x900",
+     "actual": "scrollWidth 1440 проти 1440",
+     "type": "no_horizontal_overflow",
+     "basis": "generic"
+    },
+    {
+     "status": "passed",
+     "expected": "усі елементи в межах 1440px",
+     "actual": "усі в межах",
+     "type": "elements_within_viewport",
+     "basis": "generic"
+    },
+    {
+     "status": "passed",
+     "expected": "без горизонтального скролу при 390x844",
+     "actual": "scrollWidth 390 проти 390",
+     "type": "no_horizontal_overflow",
+     "basis": "generic"
+    },
+    {
+     "status": "passed",
+     "expected": "усі елементи в межах 390px",
+     "actual": "усі в межах",
+     "type": "elements_within_viewport",
+     "basis": "generic"
+    }
+   ],
+   "confidence": "high",
+   "finished": "2026-11-25T12:47:50.675Z",
+   "duration_ms": 3086,
+   "url_actual": "https://unoc-dev.uar.net/",
+   "console_errors": [
+    "Permissions policy violation: unload is not allowed in this document."
+   ],
+   "network_errors": [],
+   "blocked_requests": [],
+   "blocked_navigation": [],
+   "steps_completed": [
+    "Відкриваю https://unoc-dev.uar.net/",
+    "Відкрито https://unoc-dev.uar.net/",
+    "Перевірено title_non_empty: passed",
+    "Перевірено no_horizontal_overflow: passed",
+    "Перевірено elements_within_viewport: passed",
+    "Перевірено no_horizontal_overflow: passed",
+    "Перевірено elements_within_viewport: passed"
+   ],
+   "attempts": 1,
+   "attempt_history": [
+    {
+     "attempt": 1,
+     "status": "passed",
+     "failure_class": "",
+     "failure_reason": ""
+    }
+   ],
+   "actual": "усі перевірки (5) пройдено",
+   "log": "logs/TP-QLT-cb3e7fb7.json"
+  }
+ ]
+}

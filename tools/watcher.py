@@ -251,7 +251,8 @@ class Telegram:
         """Повідомлення (HTML) з кнопками. Повертає message_id."""
         if not self.on:
             return None
-        p = {"chat_id": self.chat, "text": text[:4000], "parse_mode": "HTML", "disable_web_page_preview": True}
+        p = {"chat_id": self.chat, "text": text if len(text) <= 4000 or "<" in text else text[:4000], "parse_mode": "HTML",
+             "disable_web_page_preview": True}
         if buttons:
             p["reply_markup"] = markup(buttons)
         try:
@@ -279,7 +280,7 @@ class Telegram:
         if not self.on or not os.path.isfile(path) or os.path.getsize(path) > 49 << 20:
             return False
         b = uuid.uuid4().hex
-        fields = [("chat_id", self.chat), ("caption", caption[:1000]), ("parse_mode", "HTML")]
+        fields = [("chat_id", self.chat), ("caption", caption), ("parse_mode", "HTML")]
         if buttons:
             fields.append(("reply_markup", json.dumps(markup(buttons))))
         body = b""
@@ -472,13 +473,31 @@ def parse_bugs(report):
 
 
 def bug_caption(b):
+    """Увесь опис бага в HTML для Telegram: мітки жирним, кроки в стовпчик, `код` моноширинно."""
     icon = dict(SEV).get(b["severity"], "⚪")
     L = ["%s <b>%s</b> · %s" % (icon, esc(b["id"]), esc(b["severity"])), "<b>%s</b>" % esc(b["title"])]
-    for label in ("Де", "Передумови", "Очікувано", "Фактично"):
-        m = re.search(r"^-\s*%s:\s*(.+)$" % label, b["body"], re.M)
-        if m:
-            L.append("<b>%s:</b> %s" % (label, esc(m.group(1).strip()[:220])))
-    return "\n".join(L) if len(L) > 2 else "\n".join(L + [esc(b["body"][:700])])
+    for line in b["body"].splitlines():
+        line = line.strip().strip("`") if line.strip().startswith("```") else line.strip()
+        if not line:
+            continue
+        m = re.match(r"^-\s*([^:`]{2,30}):\s*(.*)$", line)
+        label, text = (m.group(1), m.group(2)) if m else ("", line)
+        if label == "Докази":  # скріншот уже в повідомленні, шляхи до файлів тут зайві
+            text = re.sub(r"`?screenshots/[\w.\-]+`?\s*[;,]?\s*", "", text).strip()
+            if not text:
+                continue
+        if label == "Кроки":
+            text = re.sub(r"(?:^|\s+)(?=\d{1,2}\.\s)", "\n", text)
+        text = re.sub(r"`([^`\n]+)`", r"<code>\1</code>", esc(text))
+        L.append(("\n<b>%s:</b> %s" % (esc(label), text)) if label else text)
+    while len(L) > 3 and visible_len("\n".join(L)) > 4000:
+        L.pop()
+    return "\n".join(L)
+
+
+def visible_len(text):
+    """Довжина без HTML-тегів: саме так її рахує Telegram."""
+    return len(html.unescape(re.sub(r"<[^>]+>", "", text)))
 
 
 def send_bugs(tg, project, report, jira_on, task=""):
@@ -494,7 +513,10 @@ def send_bugs(tg, project, report, jira_on, task=""):
         ref = "%s:%s:%s" % (project["name"], os.path.basename(run_dir), b["id"])
         btn = [([("📝 Записати в Jira", "j:" + ref)] if jira_on else []) + [("🚫 Не баг", "n:" + ref)]]
         cap = bug_caption(b)
-        if not (b["shots"] and tg.send_photo(b["shots"][0], cap, btn)):
+        fits = visible_len(cap) <= 1024  # ліміт підпису до фото
+        if not (fits and b["shots"] and tg.send_photo(b["shots"][0], cap, btn)):
+            if b["shots"] and not fits:
+                tg.send_photo(b["shots"][0], "<b>%s</b> · опис нижче" % esc(b["id"]))
             tg.send(cap, btn)
         time.sleep(0.4)  # ліміт Telegram: не більше ~1 повідомлення/с в один чат
     if len(bugs) > MAX_BUG_MSGS:

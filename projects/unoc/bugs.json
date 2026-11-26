@@ -47,7 +47,7 @@
     "shots": [
       "/Users/sergey/Work/qa-agent/projects/unoc/reports/2026-11-26_0109_manual/screenshots/BUG-003.png"
     ],
-    "jira": null
+    "jira": "UNOC2-1588"
   },
   {
     "id": "BUG-006",
@@ -57,7 +57,8 @@
     "shots": [
       "/Users/sergey/Work/qa-agent/projects/unoc/reports/2026-11-26_0109_manual/screenshots/narrow.png"
     ],
-    "jira": null
+    "jira": null,
+    "not_bug": true
   },
   {
     "id": "BUG-007",
@@ -68,7 +69,7 @@
       "/Users/sergey/Work/qa-agent/projects/unoc/reports/2026-11-26_0109_manual/screenshots/race2.png",
       "/Users/sergey/Work/qa-agent/projects/unoc/reports/2026-11-26_0109_manual/screenshots/race1.png"
     ],
-    "jira": null
+    "jira": "UNOC2-1589"
   },
   {
     "id": "BUG-001",
@@ -78,7 +79,7 @@
     "shots": [
       "/Users/sergey/Work/qa-agent/projects/unoc/reports/2026-11-26_0109_manual/screenshots/BUG-001.png"
     ],
-    "jira": null
+    "jira": "UNOC2-1590"
   },
   {
     "id": "BUG-009",
@@ -86,7 +87,8 @@
     "title": "Збіг адреси спрацьовує на чужі будинок і вулицю",
     "body": "- Де: «Користувачі» → пошук за адресою → «Сервіси»\n- Передумови: перевірено прямим викликом `isAddressMatch` у браузері; реального клієнта з двома такими адресами не знайдено.\n- Кроки: викликати `isAddressMatch` з наведеними адресами.\n- Очікувано: `false`.\n- Фактично `true`: адреса «буд. 2, кв. 24» при пошуку будинку `24`; «буд. 24/1» при `24`; «вулиця Шухевича бічна, … село X» і будь-яке «село Інше» при пошуку «Шухевича».\n- Докази: результати виклику в браузері.\n- Підказка розробнику: `cSearch.js` — порівнювати будинок після «буд.», квартиру після «кв.», враховувати населений пункт (`location_name` є в записі вулиці).",
     "shots": [],
-    "jira": null
+    "jira": null,
+    "not_bug": true
   },
   {
     "id": "BUG-010",
@@ -94,6 +96,7 @@
     "title": "Для вже відкритої картки пошук за адресою не змінює порядок ідентифікаторів",
     "body": "- Кроки: 1. Відкрийте картку угоди не через пошук за адресою. 2. Поверніться, знайдіть її за адресою, двічі клікніть. 3. «Сервіси».\n- Очікувано: ідентифікатори знайденої адреси першими.\n- Фактично: порядок старий, `addressTarget` не застосовується (перевірено з підміною відповіді адрес).\n- Докази: стан store `uservices` у браузері.\n- Підказка розробнику: `cSearch.js` `openCustomerTab`, раннє `return` для наявної вкладки.",
     "shots": [],
-    "jira": null
+    "jira": null,
+    "not_bug": true
   }
 ]

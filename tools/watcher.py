@@ -474,10 +474,23 @@ def parse_bugs(report):
     return out
 
 
+def missing_evidence(b):
+    """Чого бракує в бага: порожні обов'язкові пункти та скріншот."""
+    miss = []
+    for name in ("Де", "Кроки", "Очікувано", "Фактично"):  # «Кроки А:», «Фактично `true`:» теж рахуються
+        found = re.findall(r"^-[ \t]*\**%s\b(.*(?:\n(?!-[ \t]).*)*)" % name, b["body"], re.M)
+        if not any(re.search(r"\w", x) for x in found):
+            miss.append(name)
+    return miss + ([] if b["shots"] else ["скріншот"])
+
+
 def bug_caption(b):
     """Увесь опис бага в HTML для Telegram: мітки жирним, кроки в стовпчик, `код` моноширинно."""
     icon = dict(SEV).get(b["severity"], "⚪")
     L = ["%s <b>%s</b> · %s" % (icon, esc(b["id"]), esc(b["severity"])), "<b>%s</b>" % esc(b["title"])]
+    miss = missing_evidence(b)
+    if miss:
+        L.append("⚠️ <i>Неповні докази, бракує: %s</i>" % ", ".join(miss))
     for line in b["body"].splitlines():
         line = line.strip().strip("`") if line.strip().startswith("```") else line.strip()
         if not line:

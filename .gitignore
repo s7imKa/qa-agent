@@ -2,6 +2,7 @@ config.json
 state.json
 logs/
 projects/*/reports/
+projects/*/archive/
 projects/*/code/
 projects/*/tests/node_modules/
 projects/*/tests/test-results/

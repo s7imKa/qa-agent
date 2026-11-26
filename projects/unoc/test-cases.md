@@ -1,14 +1,32 @@
 # Тест-кейси unoc
 
-- [TC-001] smoke — Відкриття `/` і логін — відкрити сайт, увійти — форма входу, меню модулів — blocked (2026-11-25, 403)
-- [TC-002] Меню — Сховати/Закріпити меню — клік «Сховати меню», hover по лівому краю, reload — меню виїжджає, режим зберігається — blocked (2026-11-25, 403)
-- [TC-003] Пошук — Колонка «Адреса» — пошук, дивитись грід — адреса або «—», tooltip на обрізаному — blocked (2026-11-25, 403)
-- [TC-004] Пошук — Вікно «Адреси ідентифікаторів» — клік іконки в «Адреса» — список логін/адреса, «Закрити» — blocked (2026-11-25, 403)
-- [TC-005] Пошук — Пошук за адресою → «Сервіси» — вулиця+будинок, відкрити угоду — ідентифікатори за адресою першими — blocked (2026-11-25, 403)
-- [TC-006] Пошук — Параметри для «Всі» (acid) — обрати тип «Всі» — є fullname, address, ip та інші — blocked (2026-11-25, 403)
-- [TC-007] TT — «Точка включення» — відкрити заявку — адреса, «—» без адреси, тост при помилці — blocked (2026-11-25, 403)
-- [TC-008] TT — Дефолтна група за pid — нова заявка/виклик спеціаліста для pid 5, 31/33/4/29/3, Рівне, інші — відповідні групи — blocked (2026-11-25, 403)
-- [TC-009] UI — Flex-wrap фільтрів 1440x900 — відкрити Оплати/Знижки/Нарахування/Сервіси/Пошук — без обрізання — blocked (2026-11-25, 403)
-- [TC-010] TT — Статистика по заявках — фільтри, paging, колонки — без обрізання — blocked (2026-11-25, 403)
-- [TC-011] nfr — Консоль/мережа/Tab/контраст — головні сторінки — без помилок — blocked (2026-11-25, 403)
-- [TC-012] TT — Список заявок — тулбари, «Показати активні/всі» — коректний вигляд — blocked (2026-11-25, 403)
+- [TC-001] smoke — Відкриття `/` і логін — відкрити сайт, увійти — форма входу, меню модулів — файли: app/desktop/src/controller/Viewport.js — pass, 2026-11-26
+- [TC-002] Меню — Сховати/Закріпити меню — клік «Сховати меню», тост, робоча область на всю ширину, повторне перемикання, reload — режим зберігається — файли: app/desktop/src/controller/Viewport.js, app/desktop/src/view/Viewport.js, app/desktop/sass/partials/common.scss — pass, 2026-11-26
+- [TC-003] Пошук — Колонка «Адреса» і tooltip — пошук «Містить»+«тзов», наведення на обрізану адресу, «—» і стрілку — адреса або «—», повний текст у tooltip, на стрілці лише власна підказка — файли: app/desktop/src/view/modules/customer/search.js, app/desktop/src/plugins/CellTooltip.js, app/desktop/src/model/modules/customer/searchgrid.js, app/desktop/sass/partials/info-windows.scss — pass, 2026-11-26
+- [TC-004] Пошук — Вікно «Адреси ідентифікаторів» — клік стрілки, подвійний клік, Esc, «Закрити» — список логін/адреса, картка угоди не відкривається — файли: app/desktop/src/view/modules/customer/serviceAddressesWindow.js, app/desktop/src/view/modules/customer/cSearch.js — pass, 2026-11-26
+- [TC-005] Пошук — Пошук за адресою → «Сервіси» — вулиця Шухевича (Зимна Вода), відкрити 10007645; підміна відповіді адрес — ідентифікатори за адресою першими; при помилці порядок без змін — файли: app/desktop/src/view/modules/customer/cSearch.js — pass, 2026-11-26
+- [TC-006] Пошук — Параметри для «Всі» (acid) — обрати «Всі», перевірити список, пошук за назвою/дилером/email/vlan — є fullname, address, ip та інші, запити 200 — файли: app/desktop/src/view/modules/customer/search.js — pass, 2026-11-26
+- [TC-007] TT — «Точка включення» — відкрити заявку 595629 і 595649; підміна відповіді: помилка, порожньо, чужий логін — адреса, «—», тост при помилці — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js, app/desktop/src/view/modules/tt/userTTPanel.js — pass, 2026-11-26
+- [TC-008] TT — Дефолтна група у «Нова Заявка» (newTTWindow) — pid 3/4/29/31/33/5, pid 0 Рівне/RIVNE/інший, тех і офісні — 4/7, 46, 8/9 — файли: app/desktop/src/view/modules/tt/newTTWindow.js — pass, 2026-11-26
+- [TC-009] UI — Flex-wrap фільтрів угоди — вкладки Сервіси/Оплати/Знижки/Додаткові нарахування, 1440/1100/900 — без обрізання — файли: app/desktop/sass/partials/filters-bar.scss, app/desktop/src/view/modules/customer/payments.js, discounts.js, additionalCharges.js, servicesConfigurations.js — pass, 2026-11-26
+- [TC-010] TT — Статистика по заявках і за рік — тулбар, paging, 1440/1280/1100 — без обрізання — файли: app/desktop/src/view/modules/tt/ttStatisticGrid.js, yearStatisticGrid.js — pass, 2026-11-26
+- [TC-011] nfr — Консоль/мережа головних сторінок — без помилок, запити < 3 с — файли: app/desktop/src/view/modules/customer/cSearch.js — fail (запити адрес і пошуку 3,5–5,6 с), 2026-11-26
+- [TC-012] TT — Список заявок — фільтри, дати, «очистити», refresh, вибір рядка, 1440/1280/1100 — коректний вигляд і стан кнопок — файли: app/desktop/src/view/modules/tt/tt.js, app/desktop/sass/partials/filters-bar.scss — pass, 2026-11-26
+- [TC-013] Меню — Hover/клік по смузі в режимі авто-ховання — швидкий прохід < 300 мс, hover, клік, вибір модуля, resize — меню виїжджає лише за наміром і ховається — файли: app/desktop/src/controller/Viewport.js — pass, 2026-11-26
+- [TC-014] Меню — Вихід у режимі авто-ховання — «Вийти»→Esc, «Вийти»→«Вийти», повторний вхід — режим і смуга працюють — файли: app/desktop/src/controller/Viewport.js — pass, 2026-11-26
+- [TC-015] Пошук — Вікно адрес: 500, success:false, не-JSON, порожньо, 30 довгих рядків, XSS, закриття під час завантаження, «Спробувати ще» — коректні стани — файли: app/desktop/src/view/modules/customer/serviceAddressesWindow.js — fail (BUG-001), 2026-11-26
+- [TC-016] Пошук — «Всі»/«Домен» + номер угоди 10000001 / 1000 — є результат — файли: app/desktop/src/view/modules/customer/search.js — fail (BUG-002), 2026-11-26
+- [TC-017] Пошук — Відновлення результатів після reload — пошук «тзов», F5 — той самий список — файли: app/desktop/src/view/modules/customer/cSearch.js, search.js — fail (BUG-003), 2026-11-26
+- [TC-018] Пошук — HTML-сутності в назві — «Містить»+«Назва Користувача»=& — апостроф замість &#700; — файли: app/desktop/src/view/modules/customer/cSearch.js — fail (BUG-004), 2026-11-26
+- [TC-019] TT — Дефолтна група у «Створити заявку» з вкладки угоди, pid 5 — АркадаX (46) — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — fail (BUG-005), 2026-11-26
+- [TC-020] TT — Дефолтна група у «Виклик спеціаліста» → «Нова Заявка» — 10000001=46, 19/118/1001=4, 1000/275136=8, 111=7 — файли: app/desktop/src/view/modules/tt/cTTCallASpecialist.js — pass, 2026-11-26
+- [TC-021] UI — «Загальна інформація» заявки 595649 (статус візиту, кнопки), 1440/1280/1200/1100 — усі кнопки видимі — файли: app/desktop/sass/partials/tt-work-info.scss, app/desktop/sass/src.scss — fail (BUG-006), 2026-11-26
+- [TC-022] TT — «Точка включення»: перемикання заявок під час завантаження (затримка) — немає застарілого стану — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js, app/desktop/sass/partials/junos-config.scss — fail (BUG-007), 2026-11-26
+- [TC-023] Пошук — Спецсимволи в назві: <b>, %, ', ", & — без помилок — файли: app/desktop/src/view/modules/customer/cSearch.js — fail (BUG-008, апостроф), 2026-11-26
+- [TC-024] Пошук — isAddressMatch: буд. 24 проти кв. 24, «Шухевича бічна» — false — файли: app/desktop/src/view/modules/customer/cSearch.js — fail (BUG-009), 2026-11-26
+- [TC-025] Пошук — Адресний пошук для вже відкритої картки — ідентифікатори переупорядковано — файли: app/desktop/src/view/modules/customer/cSearch.js — fail (BUG-010), 2026-11-26
+- [TC-026] Пошук — Рядок фільтрів 1440/1200/1000/820, режим «Адреса» — перенос без обрізання, грід зсувається — файли: app/desktop/src/view/modules/customer/search.js, cSearch.js — pass, 2026-11-26
+- [TC-027] Пошук — Пагінація, порожнє значення, адреса без вибраної вулиці — немає зайвих запитів, фільтри зберігаються на 2-й сторінці — файли: app/desktop/src/view/modules/customer/search.js, app/desktop/sass/partials/paysys.scss — pass, 2026-11-26
+- [TC-028] TT — Виклик спеціаліста і Нові включення: тулбари 1440/1280/1100, qtip і пошук за номером 595649 — без обрізання, 1 результат — файли: app/desktop/src/view/modules/tt/ttCallASpecialist.js, ttNewConnection.js — pass, 2026-11-26
+- [TC-029] TT — Список заявок відповідального (подвійний клік у статистиці) — тулбари без обрізання — файли: app/desktop/src/view/modules/tt/allTTListByResponsible.js — pass, 2026-11-26
+- [TC-030] UI — celltooltip без horizontalOnly (Додаткові нарахування, Вебсайт) — tooltip як раніше — файли: app/desktop/src/plugins/CellTooltip.js — skipped (немає обрізаних даних), 2026-11-26

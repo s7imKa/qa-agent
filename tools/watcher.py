@@ -330,6 +330,7 @@ def run_check(cfg, project, changes_md="", focus="", tg=None, sha=""):
         jira_part = tail[tail.index("## Вимоги із задач Jira"):] if "## Вимоги із задач Jira" in tail else ""
         inline = "%s\n\nDiff великий: прочитай %s ПОВНІСТЮ (частинами, offset/limit), перш ніж планувати.\n\n%s" % (head, full, jira_part)
     parts.append("\n# Зміни в коді\n" + (inline or "Змін немає: зроби загальну перевірку сайту."))
+    parts.append("Файл прогресу: %s/progress.json" % run_dir)
     parts.append("\nЗапиши звіт у %s/report.md і скріншоти багів у %s/." % (run_dir, shots))
     prompt = "\n".join(parts)
 
@@ -349,7 +350,7 @@ def run_check(cfg, project, changes_md="", focus="", tg=None, sha=""):
 
     log("%s: запуск перевірки" % name)
     t0 = time.time()
-    save_json(RUNNING, {"project": name, "since": dt.datetime.now().isoformat(timespec="seconds")})
+    save_json(RUNNING, {"project": name, "since": dt.datetime.now().isoformat(timespec="seconds"), "run_dir": run_dir})
     CANCEL.clear()
     report = os.path.join(run_dir, "report.md")
 
@@ -587,6 +588,25 @@ def result_text(name, s, answer=""):
     return "%s\n%s%s" % (head, counters(s), ("\n\n" + esc(s["summary"])) if s["summary"] else "")
 
 
+def progress_text(name):
+    """Прогрес поточного прогону з progress.json, який веде агент."""
+    r = load_json(RUNNING, {})
+    if r.get("project") != name:
+        return "⏳ Готую запуск…"
+    mins = int((dt.datetime.now() - dt.datetime.fromisoformat(r["since"])).total_seconds() // 60)
+    pr = load_json(os.path.join(r.get("run_dir", ""), "progress.json"))
+    try:
+        total, done = int(pr["total"]), int(pr["done"])
+        pct = max(0, min(100, done * 100 // total))
+    except (TypeError, KeyError, ValueError, ZeroDivisionError):
+        return "⏳ Аналізую зміни й складаю план… · %d хв" % mins
+    text = "⏳ <code>%s</code> %d%%\n🧪 %d з ~%d кейсів · 🐞 %d · ⏱ %d хв" % (
+        "▓" * (pct // 10) + "░" * (10 - pct // 10), pct, done, total, int(pr.get("bugs") or 0), mins)
+    if done >= 3 and done < total:
+        text += " · лишилось ≈%d хв" % max(1, round(mins * (total - done) / done))
+    return text + ("\n<i>%s</i>" % esc(str(pr["step"])[:120]) if pr.get("step") else "")
+
+
 def check_pipeline(cfg, gl, project, tg, gate=None):
     """Якщо на dev є новий успішний пайплайн, запускає перевірку. Повертає True, якщо запускав."""
     st_path = os.path.join(PROJECTS, project["name"], "state.json")
@@ -621,6 +641,7 @@ class Agent:
         self.cfg, self.tg, self.gl = cfg, Telegram(cfg), GitLab(cfg)
         self.lock = threading.Lock()
         self.current = None  # назва проєкту, що тестується зараз
+        self.watch = None  # (message_id, проєкт): панель із прогресом, яку оновлюємо самі
 
     # --- екрани (одне повідомлення, яке редагується на місці)
     def names(self):
@@ -643,7 +664,7 @@ class Agent:
         s = self.last(name)
         L = ["<b>%s</b>" % esc(name), esc(p["url"]), "Гілка %s · коміт %s" % (esc(self.cfg.get("branch", "dev")), esc((st.get("last_sha") or "—")[:8]))]
         if self.current == name:
-            L += ["", "⏳ <b>Іде перевірка…</b>"]
+            L += ["", progress_text(name)]
         elif s:
             L += ["", "Останній прогін: %s · %s · %d хв" % (s["date"], esc(s["sha"] or "ручний"), s["minutes"]), counters(s)]
             if s.get("summary"):
@@ -651,14 +672,31 @@ class Agent:
         else:
             L += ["", "Прогонів ще не було."]
         if self.current == name:
-            btn = [[("⏹ Скасувати", "x")]]
+            btn = [[("🔄 Оновити", "p:" + name), ("⏹ Скасувати", "x")]]
         else:
             btn = [[("▶️ Тест", "t:" + name), ("📄 Звіт", "r:" + name)], [("🧪 Кейси", "c:" + name), ("🌐 Сайт", p["url"])]]
         return "\n".join(L), btn + [[("◀️ Назад", "m")]]
 
     def show(self, mid, screen):
         text, btn = screen
-        self.tg.edit(mid, text, btn) if mid else self.tg.send(text, btn)
+        if mid:
+            self.tg.edit(mid, text, btn)
+            return mid
+        return self.tg.send(text, btn)
+
+    def show_project(self, mid, name):
+        mid = self.show(mid, self.screen_project(name))
+        self.watch = (mid, name) if mid and self.current == name else None
+
+    def refresh_progress(self):
+        while True:
+            time.sleep(20)
+            try:
+                watch = self.watch
+                if watch:
+                    self.show_project(*watch)  # після завершення покаже результат і припинить оновлення
+            except Exception as ex:
+                log("прогрес: %s" % ex)
 
     # --- запуск
     def start_run(self, project, focus="", label=None):
@@ -699,7 +737,7 @@ class Agent:
                 return self.show(None, self.screen_main())
             if not self.start_run(p, focus.strip()):
                 return self.tg.send("⏳ Зараз іде перевірка <b>%s</b>." % esc(self.current), [[("🏠 Меню", "m")]])
-            return self.show(None, self.screen_project(name))
+            return self.show_project(None, name)
         self.show(None, self.screen_main())  # /start, /menu та будь-який інший текст
 
     def on_callback(self, cb):
@@ -707,16 +745,18 @@ class Agent:
         kind, _, name = data.partition(":")
         p = find_project(self.cfg, name) if name else None
         note = ""
+        if kind in ("m", "p"):
+            self.watch = None
         if kind == "m":
             self.show(mid, self.screen_main())
         elif kind == "p" and p:
-            self.show(mid, self.screen_project(name))
+            self.show_project(mid, name)
         elif kind == "t" and p:
             if self.start_run(p):
                 note = "Запущено"
             else:
                 note = "Зайнято: іде %s" % self.current
-            self.show(mid, self.screen_project(name))
+            self.show_project(mid, name)
         elif kind == "j":
             pname, _, bug_id = name.partition(":")
             pr = find_project(self.cfg, pname)
@@ -803,6 +843,7 @@ class Agent:
         log("QA-агент запущено")
         if self.tg.on:
             threading.Thread(target=self.poll_telegram, daemon=True).start()
+            threading.Thread(target=self.refresh_progress, daemon=True).start()
         self.poll_gitlab()
 
 

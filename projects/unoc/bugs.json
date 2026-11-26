@@ -7,7 +7,7 @@
     "shots": [
       "/Users/sergey/Work/qa-agent/projects/unoc/reports/2026-11-26_0109_manual/screenshots/entity.png"
     ],
-    "jira": null
+    "jira": "UNOC2-1582"
   },
   {
     "id": "BUG-005",

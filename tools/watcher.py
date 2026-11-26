@@ -487,6 +487,15 @@ def jira_create(cfg, project, proj_dir, bug_id):
             log("Jira attach: %s" % ex)
     b["jira"] = key
     save_json(path, bugs)
+    if jc.get("assignee"):  # окремим запитом: навіть якщо не вийде, задача вже створена
+        try:
+            users = http("GET", base + "/rest/api/2/user/search?query=" + urllib.parse.quote(jc["assignee"]), jira.headers(jc))
+            if len(users) != 1:
+                raise RuntimeError("знайдено користувачів: %d" % len(users))
+            http("PUT", "%s/rest/api/2/issue/%s/assignee" % (base, key), hdr,
+                 json.dumps({"accountId": users[0]["accountId"]}).encode("utf-8"))
+        except Exception as ex:
+            log("Jira assignee %s для %s: %s" % (jc["assignee"], key, ex))
     return key, "%s/browse/%s" % (base, key)
 
 

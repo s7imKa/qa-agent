@@ -17,7 +17,7 @@
     "shots": [
       "/Users/sergey/Work/qa-agent/projects/unoc/reports/2026-11-26_0109_manual/screenshots/pid5.png"
     ],
-    "jira": null
+    "jira": "UNOC2-1583"
   },
   {
     "id": "BUG-002",
@@ -27,7 +27,7 @@
     "shots": [
       "/Users/sergey/Work/qa-agent/projects/unoc/reports/2026-11-26_0109_manual/screenshots/BUG-002.png"
     ],
-    "jira": null
+    "jira": "UNOC2-1585"
   },
   {
     "id": "BUG-008",
@@ -37,7 +37,7 @@
     "shots": [
       "/Users/sergey/Work/qa-agent/projects/unoc/reports/2026-11-26_0109_manual/screenshots/apos.png"
     ],
-    "jira": null
+    "jira": "UNOC2-1584"
   },
   {
     "id": "BUG-003",

@@ -21,7 +21,7 @@
 - [TC-019] TT — Дефолтна група у «Створити заявку» з вкладки угоди, pid 5 — АркадаX (46) — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — fail (BUG-005), 2026-11-26
 - [TC-020] TT — Дефолтна група у «Виклик спеціаліста» → «Нова Заявка» — 10000001=46, 19/118/1001=4, 1000/275136=8, 111=7 — файли: app/desktop/src/view/modules/tt/cTTCallASpecialist.js — pass, 2026-11-26
 - [TC-021] UI — «Загальна інформація» заявки 595649 (статус візиту, кнопки), 1440/1280/1200/1100 — усі кнопки видимі — файли: app/desktop/sass/partials/tt-work-info.scss, app/desktop/sass/src.scss — fail (BUG-006), 2026-11-26
-- [TC-022] TT — «Точка включення»: перемикання заявок під час завантаження (затримка) — немає застарілого стану — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js, app/desktop/sass/partials/junos-config.scss — fail (BUG-007), 2026-11-26
+- [TC-022] TT — «Точка включення»: перемикання заявок під час завантаження (затримка) — немає застарілого стану — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js, app/desktop/sass/partials/junos-config.scss — fail (старий BUG-007: частина А виправлена в 1a8dd1dc; частина Б, запис без логіна, лишає field-loading), 2026-11-26
 - [TC-023] Пошук — Спецсимволи в назві: <b>, %, ', ", & — без помилок — файли: app/desktop/src/view/modules/customer/cSearch.js — fail (BUG-008, апостроф), 2026-11-26
 - [TC-024] Пошук — isAddressMatch: буд. 24 проти кв. 24, «Шухевича бічна» — false — файли: app/desktop/src/view/modules/customer/cSearch.js — fail (BUG-009), 2026-11-26
 - [TC-025] Пошук — Адресний пошук для вже відкритої картки — ідентифікатори переупорядковано — файли: app/desktop/src/view/modules/customer/cSearch.js — fail (BUG-010), 2026-11-26
@@ -30,3 +30,19 @@
 - [TC-028] TT — Виклик спеціаліста і Нові включення: тулбари 1440/1280/1100, qtip і пошук за номером 595649 — без обрізання, 1 результат — файли: app/desktop/src/view/modules/tt/ttCallASpecialist.js, ttNewConnection.js — pass, 2026-11-26
 - [TC-029] TT — Список заявок відповідального (подвійний клік у статистиці) — тулбари без обрізання — файли: app/desktop/src/view/modules/tt/allTTListByResponsible.js — pass, 2026-11-26
 - [TC-030] UI — celltooltip без horizontalOnly (Додаткові нарахування, Вебсайт) — tooltip як раніше — файли: app/desktop/src/plugins/CellTooltip.js — skipped (немає обрізаних даних), 2026-11-26
+- [TC-031] TT — Запит адреси наперед — відкрити вкладку заявки зі списку, дивитись порядок запитів — один запит, паралельно зі списком — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — pass, 2026-11-26
+- [TC-032] TT — Кеш адреси — вибирати заявки того самого сервісу по черзі — без нових запитів — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — pass, 2026-11-26
+- [TC-033] TT — Скидання кешу при reload списку — refresh і «Показати активні заявки», вибрати іншу заявку — новий запит — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — pass, 2026-11-26
+- [TC-034] TT — Вибір під час завантаження — затримати відповідь, клікати A/B — один запит, shimmer, правильна адреса — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — pass, 2026-11-26
+- [TC-035] TT — Помилки запиту адреси — 500, success:false, не-JSON, abort; вибрати іншу заявку — «—», тост, повторний запит — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — pass, 2026-11-26
+- [TC-036] TT — Порожні й нестандартні відповіді — порожньо, без data, чужий логін, довга адреса з HTML — «—» або адреса текстом — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — pass, 2026-11-26
+- [TC-037] TT — Один тост на невдалий запит — повільна відповідь 500, відкрити вкладку заявки — один тост — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — fail (BUG-001 від 1a8dd1dc), 2026-11-26
+- [TC-038] TT — Невдалий запит наперед — 500 до завантаження списку — вибір заявки запитує знову — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — pass, 2026-11-26
+- [TC-039] TT — Закриття вкладки під час запиту — повільна відповідь 200 і 500, закрити вкладку — без помилок у консолі — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — fail (BUG-002 від 1a8dd1dc), 2026-11-26
+- [TC-040] TT — Reload списку під час запиту — затримати відповідь, refresh, вибрати заявку — без другого запиту, адреса показана — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — pass, 2026-11-26
+- [TC-041] TT — Реальні адреси, кілька вкладок — заявки угод 183588, 238791, 111 — адреси як в API, кеш окремий — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — pass, 2026-11-26
+- [TC-042] TT — F5 і відкладені вкладки — кілька вкладок, F5, відкрити, закрити хрестиком — адреси показані, без помилок — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — pass, 2026-11-26
+- [TC-043] TT — Перехід із «Виклику спеціаліста» — 595649 → «Перейти на звернення» — адреса, один запит — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — pass, 2026-11-26
+- [TC-044] Користувачі — Адреса у вкладці сервісу — угода 10000001 → Сервіси → RRTD_10000001_1, дочекатись адреси → «Заявки» — без другого запиту — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js, app/desktop/src/view/modules/customer/junosconf.js — fail (BUG-003 від 1a8dd1dc), 2026-11-26
+- [TC-045] nfr — «Точка включення»: швидкість і консоль — заміряти запит, консоль, підпис поля — запит < 3 с, без помилок — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — fail (запит 4,4–7 с), 2026-11-26
+- [TC-046] TT — Зміна B-логіну і адреси — перенести заявку угоди 10000001 і повернути (лише за запитом) — список і адреса оновлені — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — blocked, 2026-11-26

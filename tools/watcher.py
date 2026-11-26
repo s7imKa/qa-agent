@@ -405,7 +405,8 @@ def run_check(cfg, project, changes_md="", focus="", tg=None, sha="", task=""):
 
     log("%s: запуск перевірки" % name)
     t0 = time.time()
-    save_json(RUNNING, {"project": name, "since": dt.datetime.now().isoformat(timespec="seconds"), "run_dir": run_dir})
+    save_json(RUNNING, {"project": name, "since": dt.datetime.now().isoformat(timespec="seconds"), "run_dir": run_dir,
+                        "commits": commit_count(changes_md), "files": len(files)})
     CANCEL.clear()
     report = os.path.join(run_dir, "report.md")
 
@@ -439,7 +440,7 @@ def run_check(cfg, project, changes_md="", focus="", tg=None, sha="", task=""):
             tg.send("⏹ <b>%s</b>: %s." % (esc(name), esc(pick("cancel"))), [[("🏠 Меню", "m")]])
         return None
     summary = summarize(report)
-    summary.update(files=len(files), missing=missing, task=task)
+    summary.update(files=len(files), missing=missing, task=task, commits=commit_count(changes_md))
     summary.update(date=dt.datetime.now().strftime("%d.%m %H:%M"), sha=(sha or "")[:8], minutes=mins, report=report)
     save_json(os.path.join(proj_dir, "last.json"), summary)
     if tg:
@@ -621,6 +622,23 @@ def changed_files(changes_md):
     return [x[2:].strip() for x in m.group(1).splitlines() if x.startswith("- ")] if m else []
 
 
+def commit_count(changes_md):
+    """Скільки комітів знайдено в змінах. None, якщо змін отримати не вдалось."""
+    m = re.search(r"^## Коміти\n(.*?)(?=^## |\Z)", changes_md or "", re.M | re.S)
+    if not m:
+        return None
+    if m.group(1).startswith("Комітів із номером"):  # задачу не знайдено, далі йде лише довідковий список
+        return 0
+    return len(re.findall(r"^- [0-9a-f]{8} ", m.group(1), re.M))
+
+
+def found_line(s):
+    """«Знайдено: комітів N · файлів M» для панелі й підсумку."""
+    if s.get("commits") is None:
+        return ""
+    return "🔀 Комітів: %d · 📂 змінених файлів: %d" % (s["commits"], s.get("files") or 0)
+
+
 def uncovered(report, files):
     """Змінені файли без рядка в «Покриття змін» із кейсом TC-… або причиною «не тестується»."""
     try:
@@ -678,6 +696,8 @@ def result_text(name, s, answer=""):
     mood = "critical" if s["bugs"].get("critical") else "bugs" if s["bugs"] else "clean" if s["cases"].get("pass") else ""
     if mood:
         head += "\n👻 <i>%s</i>" % esc(pick(mood, s["report"]))
+    if found_line(s):
+        head += "\n🔀 Комітів: %d" % s["commits"]
     return "%s\n%s%s" % (head, counters(s), ("\n\n" + esc(s["summary"])) if s["summary"] else "")
 
 
@@ -688,12 +708,13 @@ def progress_text(name):
         return "⏳ Готую запуск…"
     mins = int((dt.datetime.now() - dt.datetime.fromisoformat(r["since"])).total_seconds() // 60)
     pr = load_json(os.path.join(r.get("run_dir", ""), "progress.json"))
+    found = found_line(r) + "\n" if found_line(r) else ""
     try:
         total, done = int(pr["total"]), int(pr["done"])
         pct = max(0, min(100, done * 100 // total))
     except (TypeError, KeyError, ValueError, ZeroDivisionError):
-        return "👻 %s… · %d хв" % (pick("plan", r["since"]), mins)
-    text = "⏳ <code>%s</code> %d%%\n🧪 %d з ~%d кейсів · 🐞 %d · ⏱ %d хв" % (
+        return "%s👻 %s… · %d хв" % (found, pick("plan", r["since"]), mins)
+    text = found + "⏳ <code>%s</code> %d%%\n🧪 %d з ~%d кейсів · 🐞 %d · ⏱ %d хв" % (
         "▓" * (pct // 10) + "░" * (10 - pct // 10), pct, done, total, int(pr.get("bugs") or 0), mins)
     if done >= 3 and done < total:
         text += " · лишилось ≈%d хв" % max(1, round(mins * (total - done) / done))
@@ -977,6 +998,10 @@ class Agent:
         with self.lock:
             self.current = name
             try:
+                try:  # авто-прогін: одразу панель із прогресом, далі її оновлює refresh_progress
+                    self.show_project(None, name)
+                except Exception as ex:
+                    log("панель прогресу: %s" % ex)
                 yield
             finally:
                 self.current = None

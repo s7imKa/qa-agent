@@ -82,6 +82,28 @@ NFR роби лише на зачеплених сторінках. Не вст�
 Запиши його (Write) одразу після плану, а далі оновлюй після кожної групи кейсів (приблизно кожні 2–5 кейсів).
 `total` — скільки кейсів заплановано (міняй, якщо план змінився), `done` — скільки виконано (pass/fail/blocked/skipped).
 
+## Скріншот бага: виділи проблемне місце
+Перед скріншотом намалюй червону рамку навколо місця бага, після — прибери. Одним `browser_run_code_unsafe`:
+```js
+async (page) => {
+  const targets = [page.locator('СЕЛЕКТОР_ПРОБЛЕМНОГО_ЕЛЕМЕНТА').first()];   // 1–3 елементи
+  for (const t of targets) {
+    await t.scrollIntoViewIfNeeded({ timeout: 3000 });
+    const b = await t.boundingBox();
+    await page.evaluate(({ x, y, width, height }) => {
+      const d = document.createElement('div'); d.className = 'qa-mark';
+      d.style.cssText = `position:fixed;left:${x-4}px;top:${y-4}px;width:${width+8}px;height:${height+8}px;` +
+        'border:4px solid #ff1744;border-radius:4px;box-shadow:0 0 0 2px #fff;z-index:2147483647;pointer-events:none';
+      document.body.appendChild(d);
+    }, b);
+  }
+  await page.screenshot({ path: 'RUN_DIR/screenshots/BUG-001.png' });   // повний шлях
+  await page.evaluate(() => document.querySelectorAll('.qa-mark').forEach(e => e.remove()));
+}
+```
+Рамка має обводити саме проблему (поле, кнопку, обрізаний текст, колонку), а не весь екран. Чогось бракує на сторінці —
+обведи місце, де воно мало бути. Баг без видимого елемента (консоль, мережа) — звичайний скріншот без рамки.
+
 ## Нефункціональні перевірки (NFR)
 На зачеплених сторінках, по одному кейсу на сторінку, без зайвого:
 - продуктивність: повільні запити (> 3 с), великі відповіді, помилки в консолі;

@@ -29,6 +29,7 @@ import uuid
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import code_access  # noqa: E402
 import jira  # noqa: E402
+from jokes import pick  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJECTS = os.path.join(ROOT, "projects")
@@ -435,7 +436,7 @@ def run_check(cfg, project, changes_md="", focus="", tg=None, sha="", task=""):
     log("%s: готово за %d хв" % (name, mins))
     if CANCEL.is_set():
         if tg:
-            tg.send("⏹ <b>%s</b>: перевірку скасовано." % esc(name), [[("🏠 Меню", "m")]])
+            tg.send("⏹ <b>%s</b>: %s." % (esc(name), esc(pick("cancel"))), [[("🏠 Меню", "m")]])
         return None
     summary = summarize(report)
     summary.update(files=len(files), missing=missing, task=task)
@@ -674,6 +675,9 @@ def result_text(name, s, answer=""):
     head = "<b>%s</b> · %s · %d хв" % (esc(name), esc(s.get("task") or s["sha"] or "ручний"), s["minutes"])
     if not s["found"]:
         return "%s\n⚠️ Звіт не створено.\n%s" % (head, esc(answer[-600:] or "Порожня відповідь"))
+    mood = "critical" if s["bugs"].get("critical") else "bugs" if s["bugs"] else "clean" if s["cases"].get("pass") else ""
+    if mood:
+        head += "\n👻 <i>%s</i>" % esc(pick(mood, s["report"]))
     return "%s\n%s%s" % (head, counters(s), ("\n\n" + esc(s["summary"])) if s["summary"] else "")
 
 
@@ -688,7 +692,7 @@ def progress_text(name):
         total, done = int(pr["total"]), int(pr["done"])
         pct = max(0, min(100, done * 100 // total))
     except (TypeError, KeyError, ValueError, ZeroDivisionError):
-        return "⏳ Аналізую зміни й складаю план… · %d хв" % mins
+        return "👻 %s… · %d хв" % (pick("plan", r["since"]), mins)
     text = "⏳ <code>%s</code> %d%%\n🧪 %d з ~%d кейсів · 🐞 %d · ⏱ %d хв" % (
         "▓" * (pct // 10) + "░" * (10 - pct // 10), pct, done, total, int(pr.get("bugs") or 0), mins)
     if done >= 3 and done < total:
@@ -741,7 +745,8 @@ class Agent:
         return load_json(os.path.join(PROJECTS, name, "last.json"))
 
     def screen_main(self):
-        L = ["<b>🧪 QA-агент</b>", "⏳ Іде перевірка: <b>%s</b>" % esc(self.current) if self.current else "🟢 Вільний", ""]
+        L = ["<b>🧪 QA-агент</b>", "👻 %s: <b>%s</b>" % (esc(pick("busy", self.current + str(time.time() // 300))), esc(self.current)) if self.current
+             else "🟢 <i>%s</i>" % esc(pick("idle", str(time.time() // 600))), ""]
         for n in self.names():
             s = self.last(n)
             L.append("• <b>%s</b> — %s" % (esc(n), ("%s · %s" % (s["date"], "🐞 %d" % sum(s["bugs"].values()) if sum(s["bugs"].values()) else "🟢")) if s else "ще не тестувався"))

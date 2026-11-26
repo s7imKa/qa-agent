@@ -10,9 +10,12 @@ import os
 import subprocess
 import sys
 import threading
+import time
 
 import rumps
 from AppKit import NSApplication, NSApplicationActivationPolicyAccessory
+
+from jokes import pick
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WATCHER = os.path.join(ROOT, "tools", "watcher.py")
@@ -120,7 +123,8 @@ class App(rumps.App):
             self.title = None
         else:
             self.title = ICONS[state][0]
-        self.status.title = {"on": "👻 Чатую на баги", "busy": "👻 Полюю на баги: %s" % busy, "off": "😴 Сплю"}[state]
+        self.status.title = "%s %s%s" % ("😴" if state == "off" else "👻", pick(state if state != "on" else "idle", int(time.time() // 60)),
+                                          ": %s" % busy if state == "busy" else "")
         self.toggle.title = "Зупинити" if self.alive() else "Запустити"
 
 

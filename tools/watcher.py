@@ -635,6 +635,20 @@ def changed_files(changes_md):
     return [x[2:].strip() for x in m.group(1).splitlines() if x.startswith("- ")] if m else []
 
 
+CLEAN_SHOWN = 15
+
+
+def path_size(path):
+    if os.path.isfile(path):
+        return os.path.getsize(path)
+    return sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(path) for f in fs
+               if not os.path.islink(os.path.join(r, f)))
+
+
+def size_text(n):
+    return "%.1f МБ" % (n / 1048576) if n >= 1048576 else "%d КБ" % round(n / 1024)
+
+
 def commit_count(changes_md):
     """Скільки комітів знайдено в змінах. None, якщо змін отримати не вдалось."""
     m = re.search(r"^## Коміти\n(.*?)(?=^## |\Z)", changes_md or "", re.M | re.S)
@@ -770,6 +784,7 @@ class Agent:
         self.current = None  # назва проєкту, що тестується зараз
         self.stop_queue, self.queue = False, ""  # черга задач QA-колонки
         self.watch = None  # (message_id, проєкт): панель із прогресом, яку оновлюємо самі
+        self.plans = {}  # проєкт -> дії очищення, які показано користувачу й ще не підтверджено
 
     # --- екрани (одне повідомлення, яке редагується на місці)
     def names(self):
@@ -806,6 +821,7 @@ class Agent:
             btn = [[("▶️ Тест", "t:" + name), ("📄 Звіт", "r:" + name)], [("🧪 Кейси", "c:" + name), ("🌐 Сайт", p["url"])]]
             if jira.resolve(self.cfg, p):
                 btn.insert(1, [("📋 Задачі з колонки QA", "q:" + name)])
+            btn.append([("🧹 Очищення", "g:" + name)])
         return "\n".join(L), btn + [[("◀️ Назад", "m")]]
 
     def screen_qa(self, name):
@@ -822,6 +838,71 @@ class Agent:
         one = [(k, "k:%s:%s" % (name, k)) for k, _ in tasks]
         btn = [[("▶️ Тестувати всі (%d)" % len(tasks), "Q:" + name)]] + [one[i:i + 3] for i in range(0, len(one), 3)]
         return "\n".join(L), btn + [back]
+
+    # --- очищення старих даних (tools/cleanup.py)
+    def cleanup_plan(self, name):
+        import cleanup  # тут, бо cleanup сам імпортує watcher
+        proj_dir = os.path.join(PROJECTS, name)
+        running = load_json(RUNNING, {}).get("run_dir")
+        return cleanup.plan_project(proj_dir, cleanup.jira_checker(self.cfg, find_project(self.cfg, name)),
+                                    os.path.realpath(running) if running else None,
+                                    time.time() - cleanup.KEEP_DAYS * 86400)
+
+    def screen_cleanup(self, name):
+        """Показує, що буде прибрано. Нічого не змінює."""
+        back = [("◀️ Назад", "p:" + name)]
+        self.plans.pop(name, None)
+        try:
+            actions = self.cleanup_plan(name)
+        except Exception as ex:
+            return "❌ Очищення: %s" % esc(ex), [back]
+        if not actions:
+            return "<b>%s</b> · 🧹 нема чого прибирати." % esc(name), [back]
+        self.plans[name] = actions
+        proj_dir = os.path.join(PROJECTS, name)
+        gone = [x for x in actions if x[0] == "delete"]
+        L = ["<b>%s</b> · 🧹 очищення" % esc(name),
+             "Видалити: %d (%s) · в архів: %d" % (len(gone), size_text(sum(path_size(x[1]) for x in gone)), len(actions) - len(gone)), ""]
+        for action, path, reason in actions[:CLEAN_SHOWN]:
+            L.append("%s <code>%s</code>\n    <i>%s</i>" % ("🗑" if action == "delete" else "📦",
+                                                          esc(os.path.relpath(path, proj_dir)), esc(reason[:100])))
+        if len(actions) > CLEAN_SHOWN:
+            L.append("…і ще %d" % (len(actions) - CLEAN_SHOWN))
+        L += ["", "⚠️ Видалене не відновити."]
+        return "\n".join(L), [[("✅ Виконати", "G:" + name)], back]
+
+    def run_cleanup(self, name):
+        """Виконує лише показані дії, які досі актуальні."""
+        back = [("◀️ Назад", "p:" + name)]
+        shown = self.plans.pop(name, None)
+        if not shown:
+            return self.screen_cleanup(name)  # агент перезапускався: спершу показати список знову
+        if not self.lock.acquire(blocking=False):
+            return "⏳ Іде перевірка, очищення після неї.", [back]
+        try:
+            import cleanup
+            keep = {(a, p) for a, p, _ in self.cleanup_plan(name)}
+            done, moved, freed, failed = 0, 0, 0, 0
+            for action, path, _ in shown:
+                if (action, path) not in keep:
+                    continue
+                size = path_size(path)
+                try:
+                    cleanup.apply_action(os.path.join(PROJECTS, name), action, path)
+                except (OSError, RuntimeError) as ex:
+                    failed += 1
+                    log("очищення %s: %s" % (name, ex))
+                    continue
+                if action == "delete":
+                    done, freed = done + 1, freed + size
+                else:
+                    moved += 1
+        except Exception as ex:
+            return "❌ Очищення: %s" % esc(ex), [back]
+        finally:
+            self.lock.release()
+        text = "<b>%s</b> · 🧹 готово\nВидалено: %d (%s) · в архів: %d" % (esc(name), done, size_text(freed), moved)
+        return text + ("\n⚠️ Не вдалось: %d (деталі в лозі)" % failed if failed else ""), [back]
 
     def start_qa(self, project, keys):
         """Черга задач у потоці: кожна окремим прогоном. False, якщо вже зайнято."""
@@ -936,7 +1017,7 @@ class Agent:
         kind, _, name = data.partition(":")
         p = find_project(self.cfg, name) if name else None
         note = ""
-        if kind in ("m", "p"):
+        if kind in ("m", "p", "g", "G"):
             self.watch = None
         if kind == "m":
             self.show(mid, self.screen_main())
@@ -966,6 +1047,9 @@ class Agent:
                 except Exception as ex:
                     log("%s %s: %s" % (kind, name, ex))
                     note = str(ex)[:190]
+        elif kind in ("g", "G") and p:
+            self.tg.answer(cb["id"])  # перевірка статусів у Jira може тривати
+            return self.show(mid, self.screen_cleanup(name) if kind == "g" else self.run_cleanup(name))
         elif kind == "q" and p:
             self.tg.answer(cb["id"])
             return self.show(mid, self.screen_qa(name))

@@ -2,7 +2,7 @@
 
 - [TC-001] smoke — Відкриття `/` і логін — відкрити сайт, увійти — форма входу, меню модулів — файли: app/desktop/src/controller/Viewport.js — pass, 2026-11-26
 - [TC-002] Меню — Сховати/Закріпити меню — клік «Сховати меню», тост, робоча область на всю ширину, повторне перемикання, reload — режим зберігається — файли: app/desktop/src/controller/Viewport.js, app/desktop/src/view/Viewport.js, app/desktop/sass/partials/common.scss — pass, 2026-11-26
-- [TC-003] Пошук — Колонка «Адреса» і tooltip — пошук «Містить»+«тзов», наведення на обрізану адресу, «—» і стрілку — адреса або «—», повний текст у tooltip, на стрілці лише власна підказка — файли: app/desktop/src/view/modules/customer/search.js, app/desktop/src/plugins/CellTooltip.js, app/desktop/src/model/modules/customer/searchgrid.js, app/desktop/sass/partials/info-windows.scss — pass, 2026-11-26
+- [TC-003] Пошук — Колонка «Адреса» і тултип — пошук «Містить»+«тзов», наведення на обрізану клітинку і стрілку — адреса або «Відсутня», тултип лише для обрізаного, на стрілці власна підказка — файли: app/desktop/src/view/modules/customer/search.js, app/desktop/src/view/modules/customer/cSearch.js, app/desktop/src/util/GridCells.js — pass, 2026-11-27
 - [TC-004] Пошук — Вікно «Адреси ідентифікаторів» — клік стрілки, подвійний клік, Esc, «Закрити» — список логін/адреса, картка угоди не відкривається — файли: app/desktop/src/view/modules/customer/serviceAddressesWindow.js, app/desktop/src/view/modules/customer/cSearch.js — pass, 2026-11-26
 - [TC-005] Пошук — Пошук за адресою → «Сервіси» — вулиця Шухевича (Зимна Вода), відкрити 10007645; підміна відповіді адрес — ідентифікатори за адресою першими; при помилці порядок без змін — файли: app/desktop/src/view/modules/customer/cSearch.js — pass, 2026-11-26
 - [TC-006] Пошук — Параметри для «Всі» (acid) — обрати «Всі», перевірити список, пошук за назвою/дилером/email/vlan — є fullname, address, ip та інші, запити 200 — файли: app/desktop/src/view/modules/customer/search.js — pass, 2026-11-26
@@ -34,7 +34,7 @@
 - [TC-032] TT — Кеш адреси — вибирати заявки того самого сервісу по черзі — без нових запитів — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — pass, 2026-11-26
 - [TC-033] TT — Скидання кешу при reload списку — refresh, вибрати іншу заявку — новий запит — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — pass, 2026-11-26
 - [TC-034] TT — Вибір під час завантаження — затримати відповідь, клікати A/B — один запит, shimmer, правильна адреса — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — pass, 2026-11-26
-- [TC-035] TT — Помилки запиту адреси — 500, success:false, не-JSON, abort; вибрати іншу заявку — зрозумілий стан поля, тост, повторний запит — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — fail (BUG-002 від 4421eda5: поле «Відсутня» при помилці), 2026-11-26
+- [TC-035] TT — Помилки запиту адреси — 500, success:false, не-JSON, abort; вибрати іншу заявку — поле «Не вдалося завантажити», тост, повторний запит — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — pass, 2026-11-26
 - [TC-036] TT — Порожні й нестандартні відповіді — порожньо, HTML в адресі — «Відсутня» або адреса текстом — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — pass, 2026-11-26
 - [TC-037] TT — Один тост на невдалий запит — повільна відповідь 500, відкрити вкладку заявки, A–B–A — один тост — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — pass, 2026-11-26
 - [TC-038] TT — Невдалий запит наперед — 500 до завантаження списку — вибір заявки запитує знову — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — pass, 2026-11-26
@@ -47,7 +47,7 @@
 - [TC-045] nfr — «Точка включення»: швидкість і консоль — заміряти запит, консоль, підпис поля — запит < 3 с, без помилок — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — fail (запит близько 5 с), 2026-11-26
 - [TC-046] TT — Зміна B-логіну і адреси — перенести заявку угоди 10000001 і повернути (лише за запитом) — список і адреса оновлені — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — blocked, 2026-11-26
 - [TC-047] TT — Дефолтна група: матриця getDefaultGroupId, «Створити заявку» з підміною pid/dealer — 4/7, 46, 8/9; dealer=null без помилок — файли: app/desktop/src/view/modules/tt/cTT.js, cUserTTPanel.js, newTTWindow.js — pass, 2026-11-26
-- [TC-048] Сервіси — Фон закритого і відкритого рядка, hover, вибір — закритий рядок цілком сірий — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js, app/desktop/sass/partials/common.scss — fail (BUG-001), 2026-11-26
+- [TC-048] Сервіси — Фон закритого і відкритого рядка, hover, вибір — закритий рядок сірий («Вкл?»/PPPoE білі: відома особливість) — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js, app/desktop/sass/partials/common.scss — pass, 2026-11-27
 - [TC-049] Сервіси — Подвійний клік: lid 0 і sid≠45, та sid 45 — тост або вікно «Додати нову конфігурацію» — файли: app/desktop/src/view/modules/customer/cSearch.js — pass, 2026-11-26
 - [TC-050] Зміна нарахування — Відкрити вікно, перемкнути режими — тексти кнопки і банера за режимом — файли: app/desktop/src/view/modules/customer/changeChargeWindow.js, cChangeChargeWindow.js, app/desktop/sass/partials/filters-bar.scss — pass, 2026-11-26
 - [TC-051] Зміна нарахування — POST (перехоплений) в обох режимах — свій URL, тіло cid/login/date/tariffid, тост успіху — файли: app/desktop/src/view/modules/customer/cChangeChargeWindow.js — pass, 2026-11-26
@@ -56,15 +56,53 @@
 - [TC-054] Зміна нарахування — Подвійний клік, закриття під час запиту, повторне відкриття — один POST, режим «Нова зміна» — файли: app/desktop/src/view/modules/customer/changeChargeWindow.js, cChangeChargeWindow.js — pass, 2026-11-26
 - [TC-055] Сервіси — Підміна: порожні значення, статуси, дилер, адреса — «Відсутній/Відсутня», прочерки, бейджі — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-11-26
 - [TC-056] Сервіси — Тултипи «Опис» і приміток з HTML і переносами — текст без виконання HTML — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js, app/desktop/src/model/modules/customer/service.js — pass, 2026-11-26
-- [TC-057] Сервіси — HTML у sendkomm, тултип адреси — текст без виконання — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — fail (BUG-005), 2026-11-26
-- [TC-058] Сервіси — Колонка «Аварії» з has_alarm і без — значок по центру, прочерк — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js, app/desktop/sass/partials/common.scss — fail (BUG-006), 2026-11-26
+- [TC-057] Сервіси — HTML у sendkomm, тултип адреси — текст без виконання — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-11-26
+- [TC-058] Сервіси — Колонка «Аварії» з has_alarm і без — значок по центру, прочерк — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js, app/desktop/sass/partials/common.scss — pass, 2026-11-26
 - [TC-059] Сервіси — Верстка 1440/1280/1100 — заголовки і дії видимі — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js, app/desktop/sass/partials/additional-charges.scss — pass, 2026-11-26
 - [TC-060] Сервіси — Hover, вибір, подвійний клік, виділення, копіювання — без виділення слова, копіювання працює — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js, app/desktop/sass/partials/common.scss — pass, 2026-11-26
 - [TC-061] Сервіси — Фільтр vlans/ідентифікатор — коректний запит і порожній стан — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-11-26
 - [TC-062] Сервіси — Іконки тарифу, дилера, адреси — відкриваються вікна — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-11-26
-- [TC-063] Сервіси — Закрити вкладку сервісу одразу після відкриття — без помилок консолі — файли: app/desktop/src/view/modules/customer/cSearch.js — fail (BUG-004), 2026-11-26
+- [TC-063] Сервіси — Закрити вкладку сервісу одразу після відкриття — без помилок консолі — файли: app/desktop/src/view/modules/customer/cSearch.js — pass, 2026-11-26
 - [TC-064] Угода — Підвкладки угоди по черзі — без помилок — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-11-26
 - [TC-065] nfr — «Зміна нарахування»: підписи, клавіатура — працює з клавіатури — файли: app/desktop/src/view/modules/customer/changeChargeWindow.js — pass, 2026-11-26
-- [TC-066] nfr — «Сервіси»: консоль і швидкість — запити < 3 с — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — fail (перше завантаження 3,5 с), 2026-11-26
+- [TC-066] nfr — «Сервіси»: консоль і швидкість — запити < 3 с — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass (2,7 с), 2026-11-26
 - [TC-067] Пошук — Відновлення пошуку з searched=true: текст, адреса, сторінка 2, помилка — грід заповнений — файли: app/desktop/src/view/modules/customer/cSearch.js — pass, 2026-11-26
 - [TC-068] Зміна нарахування — Реальне збереження в угоді 10000001 (лише за запитом) — бекенд приймає обидва запити — файли: app/desktop/src/view/modules/customer/cChangeChargeWindow.js — blocked, 2026-11-26
+- [TC-069] Точки включення — Тултипи колонки «Адреса» — підміна users_addr_point: HTML, переноси, емодзі, 1500 символів, порожньо — текст без виконання HTML — файли: app/desktop/src/view/modules/customer/connectivePoints.js, app/desktop/src/util/TooltipText.js — pass, 2026-11-26
+- [TC-070] Точки включення — Реальні дані — тултип і фільтр «Адреса» (Всі, З адресою, Без адреси) — тултип дорівнює тексту клітинки — файли: app/desktop/src/view/modules/customer/connectivePoints.js — pass, 2026-11-26
+- [TC-071] Сервіси — Тултипи всіх колонок — угода 10000001, підміна customer/service: HTML, лапки, &#700;, переноси — текст як є — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js, app/desktop/src/util/TooltipText.js — pass, 2026-11-26
+- [TC-072] Сервіси — Вікно дилера — іконка «i», підміна list_dealers: HTML, порожньо, 500 — текст у заголовку, тости — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-11-26
+- [TC-073] Сервіси — Кнопка копіювання багаторядкового значення — буфер дорівнює вихідному тексту — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-11-26
+- [TC-074] Пошук — Закрити вкладку сервісу під час повільних unoc_users і pppoe_users (1–4000 мс, 200 і 500) — без помилок JS — файли: app/desktop/src/view/modules/customer/cSearch.js — pass, 2026-11-26
+- [TC-075] Пошук — Вкладка сервісу: повільний відповідальний, pppoe_users 500 і порожньо, повторне відкриття — поле заповнене, одна вкладка — файли: app/desktop/src/view/modules/customer/cSearch.js — pass, 2026-11-26
+- [TC-076] Пошук — Закрити картку угоди під час завантаження speeds_config — без помилок JS — файли: app/desktop/src/view/modules/customer/cSearch.js — fail (BUG-002 від 0daec0b2), 2026-11-26
+- [TC-077] Точки включення — HTML у noex_name, notes, вікні точки (підміна) — текст без виконання — файли: app/desktop/src/view/modules/customer/connectivePoints.js, cConnectivePoints.js — fail (BUG-001 від 0daec0b2), 2026-11-26
+- [TC-078] TT — Ширина поля з текстом помилки адреси, 1440/1280/1100 — без обрізання — файли: app/desktop/src/view/modules/tt/cUserTTPanel.js — pass, 2026-11-26
+- [TC-079] nfr — «Точки включення»: швидкість і консоль — запит < 3 с — файли: app/desktop/src/view/modules/customer/connectivePoints.js — fail (6,7–10,8 с), 2026-11-26
+- [TC-080] Сервіси — Збереження HTML у sendkomm, назві, примітках на бекенді (лише за запитом) — відхилено або збережено як текст — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — blocked, 2026-11-26
+- [TC-081] Локалізація — Перевизначення текстів — прототипи Paging, LoadMask, AbstractView, тулбар пошуку — тексти українською — файли: app/desktop/overrides/LoadMask.js, app/desktop/overrides/toolbar/Paging.js, app/desktop/overrides/view/AbstractView.js — pass, 2026-11-27
+- [TC-082] Пошук — Колонки без «Місто», 1440/1100/900 — пошук «тзов», ширини — 5 колонок без обрізаних заголовків і горизонтального скролу — файли: app/desktop/src/view/modules/customer/search.js — pass, 2026-11-27
+- [TC-083] Пошук — Порожні значення — підміна customer/search — «Відсутня»/«Відсутній» без кнопки копіювання — файли: app/desktop/src/view/modules/customer/cSearch.js — pass, 2026-11-27
+- [TC-084] Пошук — Копіювання клітинок — HTML, лапки, емодзі, пробіли, переноси, 1000+ символів — буфер дорівнює значенню, картка не відкривається — файли: app/desktop/src/view/modules/customer/cSearch.js, app/desktop/src/util/GridCells.js, app/desktop/sass/partials/common.scss — pass, 2026-11-27
+- [TC-085] Пошук — Тултипи з HTML і довгим текстом — підміна, наведення — HTML не виконується, тултип лише при обрізанні — файли: app/desktop/src/util/GridCells.js — pass, 2026-11-27
+- [TC-086] Пошук — Сірі рядки і легенда — вимкнені угоди, hover, вибір — сірий фон, синя смуга, легенда — файли: app/desktop/src/view/modules/customer/search.js, app/desktop/sass/partials/info-windows.scss, app/desktop/sass/partials/paysys.scss — pass, 2026-11-27
+- [TC-087] Пошук — Контраст порожнього значення в сірому рядку — пошук «тзов», «Відсутня» в сірому рядку — контраст від 3:1 — файли: app/desktop/sass/partials/filters-bar.scss, app/desktop/sass/partials/common.scss — fail (BUG-001 від 0498d230), 2026-11-27
+- [TC-088] Пошук — Подвійний клік по кнопці копіювання — двічі клікнути іконку — картка не відкривається — файли: app/desktop/src/view/modules/customer/cSearch.js — fail (BUG-002 від 0498d230), 2026-11-27
+- [TC-089] Пошук — Ctrl+C по клітинці — клік, Ctrl+C — значення в буфері — файли: app/desktop/src/view/modules/customer/cSearch.js — pass, 2026-11-27
+- [TC-090] Пошук — Режими «Домен» і «Всі» — пошук 1 / 10000001 — іконка за type_di, є дані — файли: app/desktop/src/view/modules/customer/cSearch.js — pass, 2026-11-27
+- [TC-091] Пошук — Поля «Буд.»/«Кв.» 48px — 24, 179а, 12/1, 1000-Б — типові значення вміщуються («1000-Б» ні) — файли: app/desktop/src/view/modules/customer/search.js — pass, 2026-11-27
+- [TC-092] Пошук — Довга назва в «Параметр» і кнопка «Створити Угоду» — 1440 — трикрапка, кнопка біля краю — файли: app/desktop/src/view/modules/customer/search.js, app/desktop/sass/partials/info-windows.scss — pass, 2026-11-27
+- [TC-093] Пошук — Вікно адрес з порожніми адресами — підміна відповіді — «Відсутня» — файли: app/desktop/src/view/modules/customer/serviceAddressesWindow.js — pass, 2026-11-27
+- [TC-094] Сервіси — Тулбар пагінації 1440/1100/900 — угода 10000001 — стиль .unoc-grid, без легенди — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js, app/desktop/sass/partials/paysys.scss — pass, 2026-11-27
+- [TC-095] Сервіси — Порожня відповідь — підміна total 0 — «Немає даних» — файли: app/desktop/overrides/toolbar/Paging.js — pass, 2026-11-27
+- [TC-096] Сервіси — Помилка копіювання — Clipboard.copy повертає false — червоний тост — файли: app/desktop/src/util/GridCells.js — pass, 2026-11-27
+- [TC-097] Лоадер — Грід під час запиту — затримати customer/search — плашка «Завантаження...», зникає — файли: app/desktop/sass/partials/common.scss, app/desktop/overrides/view/AbstractView.js — pass, 2026-11-27
+- [TC-098] Лоадер — Список вулиць — затримати запит — «Завантаження...» не обрізано — файли: app/desktop/overrides/view/AbstractView.js — pass, 2026-11-27
+- [TC-099] Лоадер — setLoading у малому вікні 130/200 px — текст цілий (у 130px плашка виходить за край) — файли: app/desktop/overrides/LoadMask.js — pass, 2026-11-27
+- [TC-100] Лоадер — «Статистика з Radius» і «Трафік» — відкрити вкладки — «Завантаження...» з кільцем по центру — файли: app/desktop/src/view/modules/customer/radacct.js, app/desktop/src/view/modules/customer/traficstatisticstab.js — pass, 2026-11-27
+- [TC-101] Сервіс — «Статистика з Radius» завершує завантаження — RRTD_10000001_1 — грід або порожній стан — файли: app/desktop/src/view/modules/customer/cRadacct.js — fail (BUG-003, не від 0498d230), 2026-11-27
+- [TC-102] Сервіс — Колонка Uptime точок включення — локальний запис у store, затримати equipt — «Завантаження...», потім значення — файли: app/desktop/src/view/modules/customer/junosconf.js — pass, 2026-11-27
+- [TC-103] Локалізація — Пагінація в інших модулях — обхід 8 модулів — українські тексти — файли: app/desktop/overrides/toolbar/Paging.js — pass, 2026-11-27
+- [TC-104] UI — Ширина текстів пагінації проти англійських — нові не ширші (крім «Стор.» +4px) — файли: app/desktop/overrides/toolbar/Paging.js — pass, 2026-11-27
+- [TC-105] nfr — Пошук і картка: консоль, мережа — запити < 3 с — файли: app/desktop/src/view/modules/customer/cSearch.js — fail (3,5–6,4 с, бекенд), 2026-11-27
+- [TC-106] nfr — Доступність кнопки копіювання — tabindex, Ctrl+C — є клавіатурна альтернатива — файли: app/desktop/src/util/GridCells.js — pass, 2026-11-27

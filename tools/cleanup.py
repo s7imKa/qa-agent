@@ -85,7 +85,8 @@ def plan_project(proj_dir, is_done, running_dir, deadline):
     runs = [r for r in runs if os.path.isdir(r) and not os.path.islink(r)]
 
     for index, run_dir in enumerate(runs):
-        if running_dir and os.path.realpath(run_dir) == running_dir:
+        # перепровірка працює в підпапці прогону, тому захищаємо й батьківську
+        if running_dir and (running_dir + os.sep).startswith(os.path.realpath(run_dir) + os.sep):
             continue
         bugs = run_bugs(proj_dir, run_dir)
         # статус у Jira питаємо лише там, де від нього щось залежить

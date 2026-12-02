@@ -283,7 +283,7 @@ class Telegram:
     # --- пам'ять про повідомлення: «слоти» тримають лише останнє, решта групується по прогонах
     def _mem(self):
         m = load_json(TG_MEM, {})
-        return {"runs": m.get("runs") or [[]], "slots": m.get("slots") or {}}
+        return {"runs": m.get("runs") or [[]], "slots": m.get("slots") or {}, "pairs": m.get("pairs") or {}}
 
     def keep(self, mid, slot=None):
         """Запам'ятовує повідомлення в слоті (panel, file) або в поточному прогоні."""
@@ -297,6 +297,17 @@ class Telegram:
     def slot(self, name):
         with self.lock:
             return self._mem()["slots"].get(name, [])
+
+    def pair(self, mid, photo_mid):
+        """Картка бага = скріншот і текст окремими повідомленнями."""
+        with self.lock:
+            m = self._mem()
+            m["pairs"][str(mid)] = photo_mid
+            save_json(TG_MEM, m)
+
+    def photo_of(self, mid):
+        with self.lock:
+            return self._mem()["pairs"].get(str(mid))
 
     def delete(self, ids):
         for mid in ids:
@@ -323,6 +334,9 @@ class Telegram:
             m = self._mem()
             runs = m["runs"] + [[]]
             m["runs"], old = runs[-KEEP_RUNS:], runs[:-KEEP_RUNS]
+            for group in old:
+                for mid in group:
+                    m["pairs"].pop(str(mid), None)
             save_json(TG_MEM, m)
         self.delete([x for group in old for x in group])
 
@@ -348,7 +362,7 @@ class Telegram:
 
     def edit(self, message_id, text, buttons=None):
         """Змінює існуюче повідомлення на місці: панель не плодить нових."""
-        p = {"chat_id": self.chat, "message_id": message_id, "text": text[:4000], "parse_mode": "HTML",
+        p = {"chat_id": self.chat, "message_id": message_id, "text": text if "<" in text else text[:4000], "parse_mode": "HTML",
              "disable_web_page_preview": True, "reply_markup": markup(buttons or [])}
         try:
             self.call("editMessageText", p)
@@ -818,23 +832,6 @@ def visible_len(text):
     return len(html.unescape(re.sub(r"<[^>]+>", "", text)))
 
 
-def caption_pages(lines, limit):
-    """Ділить опис на сторінки під ліміт Telegram; на кожній зверху id і назва бага."""
-    head = lines[:2]
-    room = limit - visible_len("\n".join(head)) - 1
-    pages, cur = [], []
-    for line in lines[2:]:
-        chunks = [line]
-        if visible_len(line) > room:  # задовгий рядок ріжемо без розмітки, щоб не розірвати тег
-            chunks = [esc(x) for x in split_text(html.unescape(re.sub(r"<[^>]+>", "", line)), room)]
-        for c in chunks:
-            if cur and visible_len("\n".join(cur + [c])) > room:
-                pages.append(cur)
-                cur = []
-            cur.append(c)
-    return ["\n".join(head + page) for page in pages + [cur]]
-
-
 def task_summary(b):
     return ("[QA] %s" % b["title"])[:250]
 
@@ -844,17 +841,6 @@ def task_description(project, b):
     return "%s\n\n%s_Створено QA-агентом, проєкт %s, %s._" % (
         re.sub(r"^#+\s*", "", re.sub(r"^-[ \t]*\**Раніше\**:.*\n?", "", b["body"], flags=re.M), flags=re.M).strip(),
         "Знайдено під час перевірки %s.\n" % b["task"] if b.get("task") else "", project, b["id"])
-
-
-def split_text(text, limit=4000):
-    """Ділить довгий текст на частини під ліміт Telegram, по можливості між рядками."""
-    parts = []
-    while len(text) > limit:
-        cut = text.rfind("\n", 0, limit + 1)
-        cut = cut if cut > 0 else limit
-        parts.append(text[:cut])
-        text = text[cut:].lstrip("\n")
-    return parts + [text]
 
 
 def card_bugs(bug_dir):
@@ -879,23 +865,30 @@ def placeholder(bug_dir):
     return path
 
 
-def bug_card(cfg, project, bug_dir, index, page, photo):
-    """Картка одного бага: (скріншот, текст, кнопки). None, якщо багів нема."""
+def bug_text(b):
+    """Весь опис картки одним повідомленням. Понад ліміт Telegram — відкидає рядки з кінця."""
+    lines = bug_lines(b)
+    if visible_len("\n".join(lines)) <= 4000:
+        return "\n".join(lines)
+    while len(lines) > 3 and visible_len("\n".join(lines)) > 3900:
+        lines.pop()
+    return "\n".join(lines + ["\n<i>…опис обрізано, повний — у звіті</i>"])
+
+
+def bug_card(cfg, project, bug_dir, index):
+    """Картка одного бага: (скріншот, текст, кнопки). None, якщо багів нема.
+    Скріншот None, коли в прогоні їх нема зовсім."""
     bugs = card_bugs(bug_dir)
     if not bugs:
         return None
     index %= len(bugs)
     b = bugs[index]
-    pages = caption_pages(bug_lines(b), 1024 if photo else 4000)  # підпис до фото коротший за повідомлення
-    page %= len(pages)
     run = "%s:%s" % (project["name"], os.path.basename(bug_dir))
     ref = "%s:%s" % (run, b["id"])
     btn = []
     if len(bugs) > 1:
-        btn.append([("◀️", "b:%s:%d:0" % (run, (index - 1) % len(bugs))), ("%d/%d" % (index + 1, len(bugs)), "z"),
-                    ("▶️", "b:%s:%d:0" % (run, (index + 1) % len(bugs)))])
-    if len(pages) > 1:
-        btn.append([("📖 Далі опис (%d/%d)" % (page + 1, len(pages)), "b:%s:%d:%d" % (run, index, page + 1))])
+        btn.append([("◀️", "b:%s:%d" % (run, (index - 1) % len(bugs))), ("%d/%d" % (index + 1, len(bugs)), "z"),
+                    ("▶️", "b:%s:%d" % (run, (index + 1) % len(bugs)))])
     jc = jira.resolve(cfg, project)
     if b.get("jira") and jc:
         btn.append([("🔗 " + b["jira"], "%s/browse/%s" % (jc["url"].rstrip("/"), b["jira"]))])
@@ -905,27 +898,32 @@ def bug_card(cfg, project, bug_dir, index, page, photo):
         btn.append(([("📝 Записати в Jira", "j:" + ref)] if jc else []) + [("🚫 Не баг", "n:" + ref)])
     if not b.get("not_bug"):
         btn.append([("🔁 Перепровірити", "v:" + ref)])
+
+    def shots(x):  # після перепровірки першим іде поточний стан
+        return [s for s in [(x.get("retest") or {}).get("shot")] + x["shots"] if s and os.path.isfile(s)]
     shot = None
-    if photo:
-        fresh = (b.get("retest") or {}).get("shot")  # після перепровірки показуємо поточний стан
-        shot = next((x for x in [fresh] + b["shots"] if x and os.path.isfile(x)), None) or placeholder(bug_dir)
-    return shot, pages[page], btn
+    if any(shots(x) for x in bugs):
+        shot = shots(b)[0] if shots(b) else placeholder(bug_dir)
+    return shot, bug_text(b), btn
 
 
-def update_card(cfg, tg, mid, project, bug_dir, index, page, photo):
-    """Перемальовує картку на місці."""
-    card = bug_card(cfg, project, bug_dir, index, page, photo)
+def update_card(cfg, tg, mid, project, bug_dir, index, old_photo=False):
+    """Перемальовує картку на місці. old_photo: картка старого вигляду (опис підписом) — її замінює нова."""
+    card = bug_card(cfg, project, bug_dir, index)
     if not card:
         raise RuntimeError("Баги цього прогону вже прибрано")
+    if old_photo:
+        tg.delete([mid])
+        return send_card(cfg, tg, project, bug_dir, index)
     shot, text, btn = card
-    if not photo:
-        tg.edit(mid, text, btn)
-    elif not tg.edit_photo(mid, shot, text, btn):  # Telegram не прийняв скріншот (напр. завеликий)
-        tg.edit_photo(mid, placeholder(bug_dir), text, btn)
+    photo_mid = tg.photo_of(mid)
+    if photo_mid and shot and not tg.edit_photo(photo_mid, shot, "", []):  # Telegram не прийняв скріншот
+        tg.edit_photo(photo_mid, placeholder(bug_dir), "", [])
+    tg.edit(mid, text, btn)
 
 
 def send_bugs(cfg, tg, project, report, task=""):
-    """Одна картка на всі баги прогону: стрілки гортають їх у тому самому повідомленні."""
+    """Одна картка на всі баги прогону: стрілки гортають їх на місці."""
     run_dir = os.path.dirname(report)
     if not os.path.isfile(os.path.join(run_dir, "bugs.json")):
         record_bugs(report, task)
@@ -933,13 +931,14 @@ def send_bugs(cfg, tg, project, report, task=""):
         send_card(cfg, tg, project, run_dir)
 
 
-def send_card(cfg, tg, project, run_dir):
-    if any(b["shots"] for b in card_bugs(run_dir)):
-        shot, text, btn = bug_card(cfg, project, run_dir, 0, 0, True)
-        if tg.send_photo(shot, text, btn):
-            return
-    _, text, btn = bug_card(cfg, project, run_dir, 0, 0, False)
-    tg.send(text, btn)
+def send_card(cfg, tg, project, run_dir, index=0):
+    shot, text, btn = bug_card(cfg, project, run_dir, index)
+    photo_mid = None
+    if shot:
+        photo_mid = tg.send_photo(shot) or tg.send_photo(placeholder(run_dir))
+    mid = tg.send(text, btn)
+    if mid and photo_mid:
+        tg.pair(mid, photo_mid)
 
 
 def link_issue(bug_dir, bug_id, key):
@@ -972,7 +971,7 @@ def duplicate_buttons(cfg, project, bug_dir, bug_id):
     for key, summary, status in found:
         btn.append([("🔗 %s [%s] %s" % (key, status, summary[:60]), "%s/browse/%s" % (base, key))])
         btn.append([("☝️ Це він: %s" % key, "L:%s:%s:%s" % (run, bug_id, key))])
-    btn.append([("➕ Все одно створити", "J:%s:%s" % (run, bug_id)), ("◀️ Назад", "b:%s:%d:0" % (run, index))])
+    btn.append([("➕ Все одно створити", "J:%s:%s" % (run, bug_id)), ("◀️ Назад", "b:%s:%d" % (run, index))])
     return btn
 
 
@@ -1470,7 +1469,7 @@ class Agent:
                 done = run_retest(self.cfg, project, bug_dir, bug_id, self.tg)
                 if done and card:
                     index = next(i for i, b in enumerate(card_bugs(bug_dir)) if b["id"] == bug_id)
-                    update_card(self.cfg, self.tg, card[0], project, bug_dir, index, 0, card[1])
+                    update_card(self.cfg, self.tg, card[0], project, bug_dir, index, card[1])
                 elif done:
                     send_card(self.cfg, self.tg, project, bug_dir)
             except Exception as ex:
@@ -1583,12 +1582,12 @@ class Agent:
                 else:
                     note = "Зайнято: іде %s" % self.current
         elif kind == "b":
-            parts = name.split(":")  # проєкт:прогін:номер:сторінка
+            parts = name.split(":")  # проєкт:прогін:номер (у старих кнопках ще сторінка)
             pr = find_project(self.cfg, parts[0])
-            if pr and len(parts) == 4:
+            if pr and len(parts) >= 3:
                 bug_dir = os.path.join(PROJECTS, parts[0], "reports", os.path.basename(parts[1]))
                 try:
-                    update_card(self.cfg, self.tg, mid, pr, bug_dir, int(parts[2]), int(parts[3]), "photo" in cb["message"])
+                    update_card(self.cfg, self.tg, mid, pr, bug_dir, int(parts[2]), "photo" in cb["message"])
                 except Exception as ex:
                     log("%s %s: %s" % (kind, name, ex))
                     note = str(ex)[:190]
@@ -1614,7 +1613,7 @@ class Agent:
                         mark_not_bug(proj_dir, bug_dir, parts[-1])
                         note = "Записано в knowledge.md"
                     index = next(i for i, b in enumerate(card_bugs(bug_dir)) if b["id"] == parts[-1])
-                    update_card(self.cfg, self.tg, mid, pr, bug_dir, index, 0, "photo" in cb["message"])
+                    update_card(self.cfg, self.tg, mid, pr, bug_dir, index, "photo" in cb["message"])
                 except Exception as ex:
                     log("%s %s: %s" % (kind, name, ex))
                     note = str(ex)[:190]

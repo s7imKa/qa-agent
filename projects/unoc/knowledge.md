@@ -277,3 +277,28 @@
 - Ext.create вікон без контролера-власника (createAgreementWindow, newTTWindow) ламає layout до reload: відкривати вікна через інтерфейс
 - Угода 10000001 на 2026-12-01 без банера стану (статус активний): для банера викликати updateLabels з тестовими даними
 - Телефони: name = mainPhone, mainPhone2, phone1, phone2, phone3 («Телефон № 2» = phone1)
+
+## Знайдено агентом (2026-12-01, коміт d5b9b083)
+- Вкладки угоди зручно клікати через getByRole('tab', {name}) з фільтром visible; #cid-<номер> це itemId Ext, не DOM id
+- Календар monthfield: .x-monthpicker, місяці .x-monthpicker-month a (скорочення «Тра», «Лис»), кнопки «Ок»/«Відміна»; monthfield є в діях угоди, «Рахунок», «Акт», статистиці заявок
+- Radius PPPoE 183588: pppoe_users?lid=284678 (близько 10 с), далі pppoe_users/295132 (двічі), далі radacct
+
+## Знайдено агентом (2026-12-01, коміт 605646a9)
+- «Статистика з Radius» тепер запитує pppoe_users/{id} лише після відкриття вкладки; стан видно в `poeRecordId` (ViewModel junosconf)
+- Вкладку сервісу в тестах закривати `close()`, не `destroy()`: інакше таймер опитування сипле TypeError getCount
+- Перехід на «Пошук» з консолі: Ext.getCmp('maincustomertabID').setActiveTab(m.down('searchpanel')); після reload картки угод відновлюються
+- Перший двічі клік по сервісу під час завантаження гріда може не спрацювати: чекати завершення load store
+
+## Знайдено агентом (2026-12-01, коміт 7d76809e)
+- DHCP-сервіс із порожнім speeds_config_log: угода 1001 → RRTD_1001 (type 9, lid 274768), є запис dhcp_equipt_bind з username
+- Логи типу в угоді 10000001: _TEST34 [0], _2TEST [1], _1 [0,10,1,1] (найновіший першим)
+- GET /ej/customer/service вимагає page/start/limit (без page — 400)
+- «Тип Користувача» (#type_user) застосовується у формі одразу без збереження; відкривати кліком по .x-form-trigger
+- При повільному або 502 пошуку UAR.util.CustomerRelocate.open показує «Не вдалося відкрити угоду», далі «Спробувати ще»
+
+## Знайдено агентом (2026-12-01, коміт e3b38528)
+- JStatic (type_user 10) реальний: угода 10000001 → RRTD_10000001_1 (lid 343136), логін у dhcp_equipt_bind, є сесії Radius; RRTD_10000001_TEST34 (тип 0) теж має прив'язку DHCP
+- У довіднику типів JSTATIC має is_active 0: у списку «Тип Користувача» його вибрати не можна
+- speeds_config_log приходить від найновішого запису; модель перетворює порожній type_user на 0
+- Підміна speeds_config/{lid}: міняти type_user у тексті відповіді (regex), через route.fetch
+- Миттєве закриття вкладки сервісу з підміненими відповідями дає TypeError getFilters у консолі: артефакт тесту

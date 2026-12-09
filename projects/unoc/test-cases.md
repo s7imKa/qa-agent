@@ -1,6 +1,6 @@
 # Тест-кейси unoc
 
-- [TC-001] smoke — Відкриття `/` і логін — відкрити сайт, увійти — форма входу, меню модулів — файли: app/desktop/src/controller/Viewport.js — pass, 2026-12-01
+- [TC-001] smoke — Відкриття `/` і логін — відкрити сайт, увійти — форма входу, меню модулів — файли: app/desktop/src/controller/Viewport.js — pass, 2026-12-03 (e408a1b1)
 - [TC-002] Меню — Сховати/Закріпити меню — клік «Сховати меню», тост, робоча область на всю ширину, повторне перемикання, reload — режим зберігається — файли: app/desktop/src/controller/Viewport.js, app/desktop/src/view/Viewport.js, app/desktop/sass/partials/common.scss — pass, 2026-11-26
 - [TC-003] Пошук — Колонка «Адреса» і тултип — пошук «Містить»+«тзов», наведення на обрізану клітинку і стрілку — адреса або «Відсутня», тултип лише для обрізаного, на стрілці власна підказка — файли: app/desktop/src/view/modules/customer/search.js, app/desktop/src/view/modules/customer/cSearch.js, app/desktop/src/util/GridCells.js — pass, 2026-11-27
 - [TC-004] Пошук — Вікно «Адреси ідентифікаторів» — клік стрілки, подвійний клік, Esc, «Закрити» — список логін/адреса, картка угоди не відкривається — файли: app/desktop/src/view/modules/customer/serviceAddressesWindow.js, app/desktop/src/view/modules/customer/cSearch.js — pass, 2026-11-26
@@ -54,14 +54,14 @@
 - [TC-052] Зміна нарахування — result -1, success:false, 400, 403, 500, не-JSON — тост помилки, вікно відкрите — файли: app/desktop/src/view/modules/customer/cChangeChargeWindow.js — pass, 2026-11-26
 - [TC-053] Зміна нарахування — Порожні та невалідні дата і тариф — помилка поля, запиту немає — файли: app/desktop/src/view/modules/customer/changeChargeWindow.js — pass, 2026-11-26
 - [TC-054] Зміна нарахування — Подвійний клік, закриття під час запиту, повторне відкриття — один POST, режим «Нова зміна» — файли: app/desktop/src/view/modules/customer/changeChargeWindow.js, cChangeChargeWindow.js — pass, 2026-11-26
-- [TC-055] Сервіси — Підміна: порожні значення, статуси, дилер, адреса — «Відсутній/Відсутня», прочерки, бейджі — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-11-26
+- [TC-055] (застарілий щодо тарифу, див. TC-293) Сервіси — Підміна: порожні значення, статуси, дилер, адреса — «Відсутній/Відсутня», прочерки, бейджі — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-11-26
 - [TC-056] Сервіси — Тултипи «Опис» і приміток з HTML і переносами — текст без виконання HTML — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js, app/desktop/src/model/modules/customer/service.js — pass, 2026-11-26
 - [TC-057] Сервіси — HTML у sendkomm, тултип адреси — текст без виконання — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-11-26
 - [TC-058] Сервіси — Колонка «Аварії» з has_alarm і без — значок по центру, прочерк — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js, app/desktop/sass/partials/common.scss — pass, 2026-11-26
-- [TC-059] Сервіси — Верстка 1440/1280/1100 — заголовки і дії видимі — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js, app/desktop/sass/partials/additional-charges.scss — pass, 2026-11-26
+- [TC-059] (застарілий, див. TC-304, TC-305) Сервіси — Верстка 1440/1280/1100 — заголовки і дії видимі — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js, app/desktop/sass/partials/additional-charges.scss — pass, 2026-11-26
 - [TC-060] Сервіси — Hover, вибір, подвійний клік, виділення, копіювання — без виділення слова, копіювання працює — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js, app/desktop/sass/partials/common.scss — pass, 2026-11-26
 - [TC-061] Сервіси — Фільтр vlans/ідентифікатор — коректний запит і порожній стан — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-11-26
-- [TC-062] Сервіси — Іконки тарифу, дилера, адреси — відкриваються вікна — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-11-26
+- [TC-062] (застарілий щодо тарифу, див. TC-297, TC-299) Сервіси — Іконки тарифу, дилера, адреси — відкриваються вікна — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-11-26
 - [TC-063] Сервіси — Закрити вкладку сервісу одразу після відкриття — без помилок консолі — файли: app/desktop/src/view/modules/customer/cSearch.js — pass, 2026-11-26
 - [TC-064] Угода — Підвкладки угоди по черзі — без помилок — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-11-26
 - [TC-065] nfr — «Зміна нарахування»: підписи, клавіатура — працює з клавіатури — файли: app/desktop/src/view/modules/customer/changeChargeWindow.js — pass, 2026-11-26
@@ -100,7 +100,7 @@
 - [TC-098] Лоадер — Список вулиць — затримати запит — «Завантаження...» не обрізано — файли: app/desktop/overrides/view/AbstractView.js — pass, 2026-11-27
 - [TC-099] Лоадер — setLoading у малому вікні 130/200 px — текст цілий (у 130px плашка виходить за край) — файли: app/desktop/overrides/LoadMask.js — pass, 2026-11-27
 - [TC-100] Лоадер — «Статистика з Radius» і «Трафік» — відкрити вкладки — «Завантаження...» з кільцем по центру — файли: app/desktop/src/view/modules/customer/radacct.js, app/desktop/src/view/modules/customer/traficstatisticstab.js — pass, 2026-11-27
-- [TC-101] Сервіс — «Статистика з Radius» завершує завантаження — RRTD_10000001_1 — грід або порожній стан — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass (див. TC-147), 2026-12-01
+- [TC-101] (застарілий, див. TC-243) Сервіс — «Статистика з Radius» завершує завантаження — RRTD_10000001_1 — грід або порожній стан — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass (див. TC-147), 2026-12-01
 - [TC-102] Сервіс — Колонка Uptime точок включення — локальний запис у store, затримати equipt — «Завантаження...», потім значення — файли: app/desktop/src/view/modules/customer/junosconf.js — pass, 2026-11-27
 - [TC-103] Локалізація — Пагінація в інших модулях — обхід 8 модулів — українські тексти — файли: app/desktop/overrides/toolbar/Paging.js — pass, 2026-11-27
 - [TC-104] UI — Ширина текстів пагінації проти англійських — нові не ширші (крім «Стор.» +4px) — файли: app/desktop/overrides/toolbar/Paging.js — pass, 2026-11-27
@@ -144,12 +144,12 @@
 - [TC-142] Телефон — Вставка невалідного — чужий, два номери, частина, текст — значення не псується, помилка — файли: app/desktop/src/view/modules/customer/customerinfo.js — pass, 2026-12-01
 - [TC-143] Телефон — Редагування — швидкий Backspace, Home, blur, дубль — префікс не видаляється — файли: app/desktop/src/view/modules/customer/customerinfo.js — fail (BUG-001), 2026-11-30
 - [TC-144] Пароль — Око у вікні зміни — підставити пароль локально, око, незбіг — показ і приховування, помилка незбігу — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js, app/desktop/sass/partials/junos-config.scss — pass, 2026-11-30
-- [TC-145] Пароль — Збереження лише пароля — підміна PUT, «Оновити» двічі, «Відмінити» — один PUT з cpasswd — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-11-30
-- [TC-146] Реквізити — Помилки перечитування — GET 500 і не-JSON, PUT 500 — тост або вікно помилки — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-11-30
+- [TC-145] Пароль — Збереження лише пароля — підміна PUT, «Оновити» двічі, «Відмінити» — один PUT з cpasswd — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
+- [TC-146] Реквізити — Помилки перечитування — GET 500 і не-JSON, PUT 500 — тост або вікно помилки — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
 - [TC-147] (застарілий, див. TC-232 і TC-225: JStatic _1 тепер має логін) Radius — Сервіс без логіна — 10000001: _1, _2TEST, _TEST34 — «Немає даних для відображення» — файли: app/desktop/src/view/modules/customer/cRadacct.js, app/desktop/src/view/modules/customer/radacct.js — pass, 2026-12-01 (7d76809e)
-- [TC-148] Radius — Сесії type 9 — підміна; пагінація, дати — username і дати в запиті, сторінка 1 — файли: app/desktop/src/view/modules/customer/cRadacct.js, app/desktop/src/view/modules/customer/vmRadacct.js — pass, 2026-11-30
-- [TC-149] Radius — Помилки — порожньо, 500, success:false, помилки dhcp і type — тост або порожній стан, без лоадера — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01
-- [TC-150] Radius — Реальний PPPoE — 183588, 238791 (перегляд) — запит з username, порожній стан лише після відповіді — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass (183588), 2026-12-01 (e3b38528)
+- [TC-148] (застарілий, див. TC-254, TC-255) Radius — Сесії type 9 — підміна; пагінація, дати — username і дати в запиті, сторінка 1 — файли: app/desktop/src/view/modules/customer/cRadacct.js, app/desktop/src/view/modules/customer/vmRadacct.js — pass, 2026-11-30
+- [TC-149] (застарілий, див. TC-252) Radius — Помилки — порожньо, 500, success:false, помилки dhcp і type — тост або порожній стан, без лоадера — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01
+- [TC-150] (застарілий, див. TC-241) Radius — Реальний PPPoE — 183588, 238791 (перегляд) — запит з username, порожній стан лише після відповіді — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass (183588), 2026-12-01 (e3b38528)
 - [TC-151] Radius — Закриття під час запиту — затримка, закрити — без помилок — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01 (e3b38528)
 - [TC-152] Список заявок — Мультивибір станів — обрати 3, зняти, сторінка 2 — фільтр tr_state_state масивом — файли: app/desktop/src/view/modules/tt/tt.js, app/desktop/src/view/modules/tt/cTT.js, app/desktop/src/view/modules/tt/vmTT.js — pass, 2026-11-30
 - [TC-153] Список заявок — Стани після F5 і очищення — обрати, F5, очистити — відновлено, очищено — файли: app/desktop/src/view/modules/tt/cTT.js — pass, 2026-11-30
@@ -163,7 +163,7 @@
 - [TC-161] Перехід на угоду — Останній клік — два виклики під час затримки — відкрита друга угода, маски нема — файли: app/desktop/src/util/CustomerRelocate.js — pass, 2026-11-30
 - [TC-162] Перехід на угоду — Залишення вкладки чи модуля — затримка, перемкнути (200 і 500) — без переходу й діалогу — файли: app/desktop/src/util/CustomerRelocate.js — pass, 2026-11-30
 - [TC-163] Перехід на угоду — Помилка і повтор — 500, «Спробувати ще» — картка відкрита — файли: app/desktop/src/util/CustomerRelocate.js — pass, 2026-11-30
-- [TC-164] nfr — Radius і картка: швидкість, консоль — PPPoE 183588 — запити < 3 с — файли: app/desktop/src/view/modules/customer/cRadacct.js — fail (бекенд 7–9 с), 2026-11-30
+- [TC-164] (застарілий, див. TC-266) nfr — Radius і картка: швидкість, консоль — PPPoE 183588 — запити < 3 с — файли: app/desktop/src/view/modules/customer/cRadacct.js — fail (бекенд 7–9 с), 2026-11-30
 - [TC-165] nfr — Система Заявок: консоль — обхід вкладок — без помилок застосунку — файли: app/desktop/src/view/modules/tt/tt.js — pass, 2026-11-30
 - [TC-166] Бекенд — Реальні операції в 10000001 (лише за запитом) — включення, призупинення, PUT — бекенд приймає, банер оновлений — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — blocked, 2026-11-30
 - [TC-167] Банер угоди — Статус 1 з поясненням — угода 10000001 → Адмін. інформація, F5 — заголовок і пояснення окремими блоками — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js, app/desktop/sass/partials/admin-info-tab.scss — pass, 2026-12-01
@@ -192,15 +192,15 @@
 - [TC-192] Вікна — PDF-вікна після resize — «Рахунок», «Акт рахунку», «Реєстраційна картка»: 900→500→900 — висота повертається — файли: app/desktop/src/plugins/ScreenCenter.js — pass, 2026-12-01
 - [TC-193] Вікна — Вікно входу — вийти, 280–900 px, reload на 300 px — кнопка видима — файли: app/desktop/src/plugins/ScreenCenter.js — pass, 2026-12-01
 - [TC-194] Вікна — Перетягнуте вікно — перетягнути, змінити розмір браузера — лишається на місці — файли: app/desktop/src/plugins/ScreenCenter.js — pass, 2026-12-01
-- [TC-195] Банер угоди — Відступи — статуси 1–4 — краї рівні з картками, знизу менше ніж між картками — файли: app/desktop/src/view/modules/customer/customerinfo.js — pass, 2026-12-01
+- [TC-195] Банер угоди — Відступи — статуси 1–4 — краї рівні з картками, знизу менше ніж між картками — файли: app/desktop/src/view/modules/customer/customerinfo.js — fail (BUG-003 від e408a1b1: під банером 10 px, між картками 8 px), 2026-12-03
 - [TC-196] Телефон — Коди на «8» — 800, 89X, 810, 867, 881: набір, вставка, 5 полів — валідні лише 800 та 89X, зрозуміла помилка — файли: app/desktop/src/view/modules/customer/customerinfo.js — pass, 2026-12-01
 - [TC-197] Телефон — Редагування номера 800 — +380800123456, Delete першого 0 — зникає одна цифра — файли: app/desktop/src/view/modules/customer/customerinfo.js — pass, 2026-12-01
 - [TC-198] Телефон — Довгий текст помилки — 867111223, Tab, наведення — підказка в межах екрана — файли: app/desktop/src/view/modules/customer/customerinfo.js — pass, 2026-12-01
-- [TC-199] nfr — Radius PPPoE: швидкість — RRTD_183588 — запити < 3 с — файли: app/desktop/src/view/modules/customer/cRadacct.js — fail (pppoe_users 8–11 с; див. BUG-001 від 605646a9), 2026-12-01
+- [TC-199] (застарілий, див. TC-266) nfr — Radius PPPoE: швидкість — RRTD_183588 — запити < 3 с — файли: app/desktop/src/view/modules/customer/cRadacct.js — fail (pppoe_users 8–11 с; див. BUG-001 від 605646a9), 2026-12-01
 - [TC-200] Вікна — «Нова Заявка» зі списку — номер 10000001, 500 px — кнопки видимі — файли: app/desktop/src/plugins/ScreenCenter.js — pass, 2026-12-01
 - [TC-201] Бекенд — Реальне тимчасове включення і ліміт днів (лише за запитом) — POST days=366 і 3 — бекенд обмежує дні — файли: app/desktop/src/view/modules/customer/tempEnableAgreementWindow.js — blocked, 2026-12-01
-- [TC-202] Radius — Помилка запису PPPoE — RRTD_183588, підміна pppoe_users/{id}: 500, success:false, порожньо, без username — лоадер зникає, помилка або порожній стан — файли: app/desktop/src/view/modules/customer/cRadacct.js, app/desktop/src/view/modules/customer/cSearch.js — pass (виправлено в 605646a9), 2026-12-01
-- [TC-203] Radius — Гілки списку PPPoE — підміна pppoe_users?lid: порожньо, 500, success:false, без id — порожній стан без лоадера — файли: app/desktop/src/view/modules/customer/cSearch.js, app/desktop/src/view/modules/customer/cRadacct.js, app/desktop/src/view/modules/customer/vmJunosConf.js — pass, 2026-12-01
+- [TC-202] (застарілий, див. TC-261) Radius — Помилка запису PPPoE — RRTD_183588, підміна pppoe_users/{id}: 500, success:false, порожньо, без username — лоадер зникає, помилка або порожній стан — файли: app/desktop/src/view/modules/customer/cRadacct.js, app/desktop/src/view/modules/customer/cSearch.js — pass (виправлено в 605646a9), 2026-12-01
+- [TC-203] (застарілий, див. TC-261) Radius — Гілки списку PPPoE — підміна pppoe_users?lid: порожньо, 500, success:false, без id — порожній стан без лоадера — файли: app/desktop/src/view/modules/customer/cSearch.js, app/desktop/src/view/modules/customer/cRadacct.js, app/desktop/src/view/modules/customer/vmJunosConf.js — pass, 2026-12-01
 - [TC-204] Місяць — Непідтверджений вибір — місяць, потім «Відміна» / клік поза / Esc, відкрити, «Ок» — значення не змінилось — файли: app/desktop/src/ux/Monthfield.js — pass, 2026-12-01
 - [TC-205] Місяць — Підтверджений вибір — місяць і «Ок», лише рік, подвійний клік, гортання років — значення оновлено лише при виборі — файли: app/desktop/src/ux/Monthfield.js — pass, 2026-12-01
 - [TC-206] Місяць — Порожнє поле — setValue(null), «Ок» / «Відміна» — поточний місяць / порожнє — файли: app/desktop/src/ux/Monthfield.js — pass, 2026-12-01
@@ -212,28 +212,280 @@
 - [TC-212] Вікна — За краєм екрана і повторний показ — перетягнути за край, resize, hide/show — у межах екрана, після показу по центру — файли: app/desktop/src/plugins/ScreenCenter.js — pass, 2026-12-01
 - [TC-213] Вікна — Вікно зі змінним розміром — «Створити Угоду»: змінити висоту, resize браузера — обрана висота лишається — файли: app/desktop/src/plugins/ScreenCenter.js — pass, 2026-12-01
 - [TC-214] nfr — Консоль на зачеплених сторінках — вікна, місяць, Radius, телефони — без нових помилок JS — файли: app/desktop/src/plugins/ScreenCenter.js, app/desktop/src/ux/Monthfield.js — pass, 2026-12-01 (605646a9)
-- [TC-215] Radius — Вкладка після завантаження картки — RRTD_183588, дочекатись Username, відкрити «Статистика з Radius» — таблиця без повторного очікування запису — файли: app/desktop/src/view/modules/customer/cRadacct.js — fail (BUG-001 від 605646a9; у e3b38528 це BUG-002), 2026-12-01
-- [TC-216] Radius — Вкладка до відповіді списку PPPoE — затримати pppoe_users?lid, відкрити вкладку — лоадер без «Немає даних», потім сесії — файли: app/desktop/src/view/modules/customer/cRadacct.js, app/desktop/src/view/modules/customer/cSearch.js, app/desktop/src/view/modules/customer/vmJunosConf.js — pass, 2026-12-01
-- [TC-217] Radius — Після помилки запису — змінити дату, перемкнути вкладки — немає запиту без username, лоадер не повертається — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01
-- [TC-218] Radius — Зміна дати після успіху — підміна сесій, змінити кінцеву дату — повторний запит з тим самим username — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01
+- [TC-215] (застарілий, див. TC-241) Radius — Вкладка після завантаження картки — RRTD_183588, дочекатись Username, відкрити «Статистика з Radius» — таблиця без повторного очікування запису — файли: app/desktop/src/view/modules/customer/cRadacct.js — fail (BUG-001 від 605646a9; у e3b38528 це BUG-002), 2026-12-01
+- [TC-216] (застарілий, див. TC-242) Radius — Вкладка до відповіді списку PPPoE — затримати pppoe_users?lid, відкрити вкладку — лоадер без «Немає даних», потім сесії — файли: app/desktop/src/view/modules/customer/cRadacct.js, app/desktop/src/view/modules/customer/cSearch.js, app/desktop/src/view/modules/customer/vmJunosConf.js — pass, 2026-12-01
+- [TC-217] (застарілий, див. TC-252, TC-255) Radius — Після помилки запису — змінити дату, перемкнути вкладки — немає запиту без username, лоадер не повертається — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01
+- [TC-218] (застарілий, див. TC-255) Radius — Зміна дати після успіху — підміна сесій, змінити кінцеву дату — повторний запит з тим самим username — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01
 - [TC-219] Сервіс — Картка PPPoE і Last MAC — RRTD_183588 — поля заповнені, onClickLastMac відкриває вкладку Radius — файли: app/desktop/src/view/modules/customer/cSearch.js — pass, 2026-12-01
 - [TC-220] Телефон — Номери +3800 — повні, неповні, 5 полів, дублі (без збереження) — помилка формату без правила про «8» — файли: app/desktop/src/view/modules/customer/customerinfo.js — pass, 2026-12-01
-- [TC-221] Radius — DHCP з порожнім логом (реальний) — RRTD_1001, відкрити «Статистика з Radius» — запит статистики з username із dhcp_equipt_bind — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01 (e3b38528)
-- [TC-222] Radius — PPPoE з порожнім логом — RRTD_183588, підміна speeds_config_log на порожній — лоадер, потім запит з username — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01
-- [TC-223] Radius — PPPoE без запису, порожній лог — RRTD_10000001_2TEST, підміна логу — «Немає даних» без запиту — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01
-- [TC-224] Radius — DHCP, гілки прив'язки при порожньому лозі — підміна: сесія, немає прив'язки, порожній username — рядки або порожній стан — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01
-- [TC-225] Radius — Інші типи з прив'язкою DHCP — RRTD_10000001_TEST34 реально; підміна типу 0/5/7/100/null і логу 1 — «Немає даних» без запиту — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01 (e3b38528)
-- [TC-226] Radius — Пріоритет логу над типом сервісу — підміна логу 9/10/"9" — тип береться з логу — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01
-- [TC-227] Radius — Значення логу 0 або null — підміна логу — береться тип сервісу — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01
-- [TC-228] Radius — Помилки логу та dhcp — 500, success:false — тост, без лоадера — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01
-- [TC-229] Radius — Закриття під час запиту логу — затримка, закрити вкладку сервісу — без помилок JS — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01
-- [TC-230] Radius — Зміна дати після запасного типу — RRTD_183588, порожній лог, змінити дату — запит з тим самим username — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01
-- [TC-231] Radius — Незбережена зміна типу на PPPoE — RRTD_10000001_TEST34: вибрати PPPoE без збереження, відкрити Radius — порожній стан без вічного лоадера — файли: app/desktop/src/view/modules/customer/cRadacct.js — fail (BUG-001 від 7d76809e; у e3b38528 це BUG-001), 2026-12-01
-- [TC-232] Radius — JStatic реальний — 10000001 → RRTD_10000001_1 → «Статистика з Radius» — запит з username із dhcp_equipt_bind, рядки лише цього логіна — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01 (e3b38528)
-- [TC-233] Radius — JStatic: дата, сторінка, вкладки — початкова дата 01.11.2026, «наступна» (підміна), «Трафік» і назад — той самий username, при зміні дати сторінка 1 — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01 (e3b38528)
-- [TC-234] Radius — JStatic/DHCP: джерело типу — підміна: лог 10, "10", 9 при типі 0; порожній лог і найновіший 0 при типі 10 — запит із логіном прив'язки — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01 (e3b38528)
-- [TC-235] Radius — JStatic без логіна — підміна: немає прив'язки, username "" і null — «Немає даних» без запиту й лоадера — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01 (e3b38528)
-- [TC-236] Radius — JStatic: помилки — підміна dhcp 500, success:false, лог 500 — тост, порожній стан, без запиту статистики — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01 (e3b38528)
-- [TC-238] Radius — Спецсимволи в логіні прив'язки — підміна username «QA a&b=<b>#%+?» — параметр запиту дорівнює логіну — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01 (e3b38528)
-- [TC-239] Radius — Кілька прив'язок DHCP/JStatic — закрита і відкрита прив'язки — береться чинна (правило треба підтвердити) — файли: app/desktop/src/view/modules/customer/cRadacct.js — blocked (немає реальних даних), 2026-12-01
-- [TC-240] nfr — Radius JStatic: швидкість і консоль — RRTD_10000001_1, період з 01.11 — запити < 3 с, без помилок JS — файли: app/desktop/src/view/modules/customer/cRadacct.js — fail (dhcp_equipt_bind і speeds_config_log 7–10 с, radacct за місяць 12 с), 2026-12-01
+- [TC-221] (застарілий, див. TC-244) Radius — DHCP з порожнім логом (реальний) — RRTD_1001, відкрити «Статистика з Radius» — запит статистики з username із dhcp_equipt_bind — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01 (e3b38528)
+- [TC-222] (застарілий, див. TC-241) Radius — PPPoE з порожнім логом — RRTD_183588, підміна speeds_config_log на порожній — лоадер, потім запит з username — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01
+- [TC-223] (застарілий, див. TC-246) Radius — PPPoE без запису, порожній лог — RRTD_10000001_2TEST, підміна логу — «Немає даних» без запиту — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01
+- [TC-224] (застарілий, логін шукає бекенд) Radius — DHCP, гілки прив'язки при порожньому лозі — підміна: сесія, немає прив'язки, порожній username — рядки або порожній стан — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01
+- [TC-225] (застарілий, див. TC-247, TC-249) Radius — Інші типи з прив'язкою DHCP — RRTD_10000001_TEST34 реально; підміна типу 0/5/7/100/null і логу 1 — «Немає даних» без запиту — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01 (e3b38528)
+- [TC-226] (застарілий, лог типу не читається) Radius — Пріоритет логу над типом сервісу — підміна логу 9/10/"9" — тип береться з логу — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01
+- [TC-227] (застарілий, лог типу не читається) Radius — Значення логу 0 або null — підміна логу — береться тип сервісу — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01
+- [TC-228] (застарілий, див. TC-252) Radius — Помилки логу та dhcp — 500, success:false — тост, без лоадера — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01
+- [TC-229] (застарілий, див. TC-256) Radius — Закриття під час запиту логу — затримка, закрити вкладку сервісу — без помилок JS — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01
+- [TC-230] (застарілий, див. TC-255) Radius — Зміна дати після запасного типу — RRTD_183588, порожній лог, змінити дату — запит з тим самим username — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01
+- [TC-231] (застарілий, виправлено, див. TC-250) Radius — Незбережена зміна типу на PPPoE — RRTD_10000001_TEST34: вибрати PPPoE без збереження, відкрити Radius — порожній стан без вічного лоадера — файли: app/desktop/src/view/modules/customer/cRadacct.js — fail (BUG-001 від 7d76809e; у e3b38528 це BUG-001), 2026-12-01
+- [TC-232] (застарілий, див. TC-243) Radius — JStatic реальний — 10000001 → RRTD_10000001_1 → «Статистика з Radius» — запит з username із dhcp_equipt_bind, рядки лише цього логіна — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01 (e3b38528)
+- [TC-233] (застарілий, див. TC-254, TC-255) Radius — JStatic: дата, сторінка, вкладки — початкова дата 01.11.2026, «наступна» (підміна), «Трафік» і назад — той самий username, при зміні дати сторінка 1 — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01 (e3b38528)
+- [TC-234] (застарілий, див. TC-249) Radius — JStatic/DHCP: джерело типу — підміна: лог 10, "10", 9 при типі 0; порожній лог і найновіший 0 при типі 10 — запит із логіном прив'язки — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01 (e3b38528)
+- [TC-235] (застарілий, логін шукає бекенд) Radius — JStatic без логіна — підміна: немає прив'язки, username "" і null — «Немає даних» без запиту й лоадера — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01 (e3b38528)
+- [TC-236] (застарілий, див. TC-252) Radius — JStatic: помилки — підміна dhcp 500, success:false, лог 500 — тост, порожній стан, без запиту статистики — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01 (e3b38528)
+- [TC-238] (застарілий, фронт не передає логін) Radius — Спецсимволи в логіні прив'язки — підміна username «QA a&b=<b>#%+?» — параметр запиту дорівнює логіну — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-01 (e3b38528)
+- [TC-239] (застарілий, логін шукає бекенд) Radius — Кілька прив'язок DHCP/JStatic — закрита і відкрита прив'язки — береться чинна (правило треба підтвердити) — файли: app/desktop/src/view/modules/customer/cRadacct.js — blocked (немає реальних даних), 2026-12-01
+- [TC-240] (застарілий, див. TC-266) nfr — Radius JStatic: швидкість і консоль — RRTD_10000001_1, період з 01.11 — запити < 3 с, без помилок JS — файли: app/desktop/src/view/modules/customer/cRadacct.js — fail (dhcp_equipt_bind і speeds_config_log 7–10 с, radacct за місяць 12 с), 2026-12-01
+- [TC-241] Radius — PPPoE реальний — 183588 → RRTD_183588 → «Статистика з Radius» — запит з lid, без username і pppoe_users/{id} — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-02 (829c079e)
+- [TC-242] Radius — Вкладка до відповіді списку PPPoE — затримати pppoe_users?lid, відкрити вкладку — статистика без очікування — файли: app/desktop/src/view/modules/customer/cRadacct.js, app/desktop/src/view/modules/customer/cSearch.js, app/desktop/src/view/modules/customer/vmJunosConf.js — pass, 2026-12-02
+- [TC-243] Radius — JStatic реальний — 10000001 → RRTD_10000001_1 — запит з lid, рядки лише свого логіна — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-02
+- [TC-244] Radius — DHCP реальний — RRTD_1001, період з 01.10.2026 — запит з lid, є сесії — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-02
+- [TC-245] Radius — Парність lid і username — прямі GET для lid 274768 і 343136 — однакові дані — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-02
+- [TC-246] Radius — PPPoE без запису — RRTD_10000001_2TEST — запит з lid, порожній стан — файли: app/desktop/src/view/modules/customer/cRadacct.js, app/desktop/src/view/modules/customer/cSearch.js — pass, 2026-12-02
+- [TC-247] Radius — Static реальний — RRTD_10000001_TEST34, змінити дату — «Немає даних» без запиту — файли: app/desktop/src/view/modules/customer/cRadacct.js, app/desktop/src/view/modules/customer/vmRadacct.js — pass, 2026-12-02
+- [TC-248] Radius — Оновити на порожній таблиці Static — кнопка оновлення в paging — без помилки — файли: app/desktop/src/view/modules/customer/cRadacct.js — fail (BUG-001 від 829c079e), 2026-12-02
+- [TC-249] Radius — Матриця типів — підміна speeds_config: 1, 9, "10", 4, 5, 7, null — запит лише для 1/9/10 — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-02
+- [TC-250] Radius — Незбережений вибір PPPoE/DHCP на Static — вибрати, відкрити Radius — тост, без вічного лоадера — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-02
+- [TC-251] Radius — Незбережений «Статичний» на JStatic — вибрати, відкрити Radius — порожньо без запиту — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-02
+- [TC-252] Radius — Помилки radacct — 400, 404, 500, success:false, abort, порожньо, не-JSON — без лоадера, тост (не-JSON без тоста) — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-02
+- [TC-253] Radius — Повільна відповідь — затримка 3 с — лоадер без «Немає даних» — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-02
+- [TC-254] Radius — Пагінація — підміна 60 записів: далі, оновити, остання — той самий lid — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-02
+- [TC-255] Radius — Дати — змінити зі сторінки 3, «з» пізніше «по», перемкнути вкладки — сторінка 1, дати вирівняні — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-02
+- [TC-256] Radius — Закриття під час запиту — 200 і 500 — без помилок — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-02
+- [TC-257] Radius — Два відкриті сервіси — Radius в обох, оновити перший — свій lid — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-02
+- [TC-258] Radius — Валідація lid бекендом — 0, abc, неіснуючий — 404/400/404 — файли: app/desktop/src/view/modules/customer/cRadacct.js — pass, 2026-12-02
+- [TC-259] Картка PPPoE — Запис зі списку — RRTD_183588 — без pppoe_users/{id}, дані як за id — файли: app/desktop/src/view/modules/customer/cSearch.js — pass, 2026-12-02
+- [TC-260] Картка PPPoE — Кілька рядків списку — RRTD_1001 (7 рядків) — видимі поля як за id — файли: app/desktop/src/view/modules/customer/cSearch.js — pass (приховані hostname/порт/sn різняться), 2026-12-02
+- [TC-261] Картка PPPoE — Гілки списку — підміна: порожньо, 500, success:false, без id — без скелетона, ключ прихований — файли: app/desktop/src/view/modules/customer/cSearch.js, app/desktop/src/view/modules/customer/vmJunosConf.js — pass, 2026-12-02
+- [TC-262] Картка PPPoE — Спецсимволи в username — підміна <b> і емодзі — текстом — файли: app/desktop/src/view/modules/customer/cSearch.js — pass, 2026-12-02
+- [TC-263] Картка PPPoE — Вікно зміни пароля — ключ у Username, без збереження — puid і username з рядка — файли: app/desktop/src/view/modules/customer/cSearch.js — pass, 2026-12-02
+- [TC-264] Картка PPPoE — Очищення IP (перехоплено updatetodynamic) — pppoe_users/{id} після операції, картка оновлена — файли: app/desktop/src/view/modules/customer/cSearch.js — pass, 2026-12-02
+- [TC-265] Картка PPPoE — Лупа в «МАС» — відкривається Radius із запитом lid — файли: app/desktop/src/view/modules/customer/cRadacct.js, app/desktop/src/view/modules/customer/cSearch.js — pass, 2026-12-02
+- [TC-266] nfr — Radius: швидкість — DHCP/JStatic за lid — < 3 с — файли: app/desktop/src/view/modules/customer/cRadacct.js — fail (4,5–10 с), 2026-12-02
+- [TC-267] nfr — Картка сервісу: консоль — лише очікувані помилки — файли: app/desktop/src/view/modules/customer/cSearch.js, app/desktop/src/view/modules/customer/vmJunosConf.js — pass, 2026-12-02
+- [TC-268] smoke — Вхід, «Користувачі», відкриття угод — без збоїв — файли: app/desktop/src/view/modules/customer/cSearch.js — pass, 2026-12-02
+- [TC-269] Radius — Парність lid/username для PPPoE з сесіями — прямі GET — однакові дані — файли: app/desktop/src/view/modules/customer/cRadacct.js — blocked (немає сесій), 2026-12-02
+- [TC-270] Картка PPPoE — Додавання статичної IP (перехоплено) — запис перечитано — файли: app/desktop/src/view/modules/customer/cSearch.js — skipped, 2026-12-02
+- [TC-271] smoke — Вхід і меню модулів — увійти, час login_tf і прав — < 0,2 с — файли: app/desktop/src/controller/Viewport.js — pass, 2026-12-02
+- [TC-272] nfr — Стиснення статики — заголовки app.js і CSS — є gzip/br — файли: nginx (не в коді) — fail (BUG-008, 2026-12-02_1602), 2026-12-02
+- [TC-273] nfr — Моніторинг: швидкість — відкрити модуль і «Мапа» — запити < 3 с — файли: app/desktop/src/view/modules/monitoring — pass (links разово 11 с), 2026-12-02
+- [TC-274] nfr — equipt_api_logs — «Обладнання», «Адміністрування» → «Помилки на свічах» — < 3 с — файли: app/desktop/src/view/modules/equipt/vmMainequipttab.js, app/desktop/src/view/modules/routing/vmEquiptErrorList.js — fail (40–47 с), 2026-12-02
+- [TC-275] nfr — DHCP: швидкість — відкрити модуль — dhcp_equipt_bind < 3 с — файли: app/desktop/src/view/modules — fail (8–10 с), 2026-12-02
+- [TC-276] nfr — Точки включення: швидкість — відкрити вкладку — users_addr_point < 3 с (див. TC-079) — файли: app/desktop/src/view/modules/customer/vmConnectivePoints.js — fail (5,5–11,5 с), 2026-12-02
+- [TC-277] nfr — Адреси, Майданчики, Канали: швидкість — відкрити вкладки — < 3 с — файли: app/desktop/src/view/modules — pass, 2026-12-02
+- [TC-278] nfr — Система Заявок: швидкість списків — відкрити вкладки — < 3 с — файли: app/desktop/src/view/modules/tt — pass, 2026-12-02
+- [TC-279] nfr — Заявка: швидкість відкриття — 595713 — < 3 с — файли: app/desktop/src/view/modules/tt/cTT.js — fail (7 с), 2026-12-02
+- [TC-280] nfr — Всі оплати: швидкість — «Рік», «Показати» — < 3 с — файли: app/desktop/src/view/modules/paysys — pass, 2026-12-02
+- [TC-281] nfr — Технічна інформація: швидкість — відкрити вкладку — < 3 с — файли: app/desktop/src/view/modules/paysys/vmPaysys.js — fail (15–23 с), 2026-12-02
+- [TC-282] nfr — Адміністрування: швидкість routing/* — обхід вкладок — < 3 с, не більше limit — файли: app/desktop/src/view/modules/routing/vmClientsPort.js — fail (6–10 с), 2026-12-02
+- [TC-283] nfr — Asterisk, Admin Users, Вебсайт: швидкість — вкладки — < 3 с — файли: app/desktop/src/view/modules — pass, 2026-12-02
+- [TC-284] nfr — Пошук: швидкість за параметрами — plogin, login, fullname, dealer_name, vlan, cid — < 3 с — файли: app/desktop/src/view/modules/customer/search.js — fail (3,4–8 с), 2026-12-02
+- [TC-285] nfr — Вкладки угоди 10000001: швидкість — Оплати, Знижки, Фін. стан — < 3 с — файли: app/desktop/src/view/modules/customer — pass, 2026-12-02
+- [TC-286] nfr — Картка JStatic: швидкість — RRTD_10000001_1 — < 3 с — файли: app/desktop/src/view/modules/customer/cSearch.js — fail (5–13 с), 2026-12-02
+- [TC-287] nfr — Картка PPPoE: interfaces_mac — RRTD_183588 — < 3 с, без фонового довгого запиту — файли: app/desktop/src/view/modules/customer/vmJunosConf.js, junosconf.js — fail (37–41 с), 2026-12-02
+- [TC-288] nfr — Radius і «Рахунок»: швидкість — статистика, PDF — < 3 с — файли: app/desktop/src/view/modules/customer/cRadacct.js, cPdfWindow.js — pass (разово 6–7 с), 2026-12-02
+- [TC-289] nfr — Коди відповідей під час обходу — «Префікси», «Radius Log» — без >= 400 — файли: app/desktop/src/view/modules/routing — fail (500, 404), 2026-12-02
+- [TC-290] nfr — Опитування sysuptime у картці — відкрита картка PPPoE — відповіді < 3 с — файли: app/desktop/src/view/modules/customer/cJunosconf.js — pass (разово до 10 с), 2026-12-02
+- [TC-291] nfr — Перше завантаження з обмеженим каналом — порожній кеш — прийнятний час — файли: nginx (не в коді) — skipped, 2026-12-02
+- [TC-292] (застарілий, див. TC-385) Сервіси — «Швидкість» і «Ціна» реальні — угоди 10000001, 10001947, 1001 — значення як в API — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js, app/desktop/src/model/modules/customer/service.js — pass, 2026-12-02
+- [TC-293] (застарілий, див. TC-387) Сервіси — Порожні швидкість і ціна — підміна customer/service: "", null, без поля, 0 — «Відсутня» без копіювання, 0 як 0 — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js, app/desktop/src/model/modules/customer/service.js — pass, 2026-12-02
+- [TC-294] (застарілий, див. TC-387) Сервіси — HTML і довгий текст у швидкості та ціні — підміна: <img onerror>, 1000+ символів, емодзі — показ текстом, є тултип — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-12-02
+- [TC-295] (застарілий, див. TC-386) Сервіси — Копіювання швидкості й ціни — кнопка копіювання — буфер дорівнює значенню — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-12-02
+- [TC-296] (застарілий, колонки «Ціна» більше немає) Сервіси — Сортування «Ціна» — підміна чисел, клік по заголовку двічі — числовий порядок — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js, app/desktop/src/model/modules/customer/service.js — pass, 2026-12-02
+- [TC-297] (застарілий, див. TC-391) Дії — П'ять іконок — угода 10000001 → «Сервіси» — перша «Змінити тариф» з підказкою — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js, app/desktop/sass/partials/common.scss — pass, 2026-12-02
+- [TC-298] (застарілий, див. TC-391) Дії — «Змінити тариф» закритого ідентифікатора — RRTD_10000001_0: клік, Enter — неактивна, вікна тарифу нема — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-12-02
+- [TC-299] (застарілий, див. TC-392) Зміна тарифу — Відкриття з «Дії» — клік і подвійний клік — одне вікно, логін, дилер угоди, 1 число наступного місяця — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js, app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-12-02
+- [TC-300] (застарілий, див. TC-394) Зміна тарифу — Клавіатура — Enter і Space на іконці — вікно відкрите — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-12-02
+- [TC-301] Зміна тарифу — Валідація — порожній тариф, 31.02.2026, порожня дата, 29.02.2028 — помилки полів, 29.02.2028 прийнято — файли: app/desktop/src/view/modules/customer/changeTariffWindow.js, app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-02
+- [TC-302] Зміна тарифу — Перехоплений POST — 500, потім успіх подвійним кліком — вікно лишається; один POST, список перечитано — файли: app/desktop/src/view/modules/customer/cChangeTariffWindow.js, app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-02
+- [TC-303] (застарілий, див. TC-392) Дії — Решта іконок — закриття, нарахування, реєстраційна картка, видалення без підтвердження — свої вікна — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js, app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-02
+- [TC-304] (застарілий, див. TC-390) UI — Верстка «Сервіси» 1440/1366/1100/900 — перевірка координат — заголовки цілі, іконки доступні — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-12-02
+- [TC-305] (застарілий, див. TC-390) UI — Верстка «Сервіси» 1280 — без гортання — усі дії видимі — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — fail (BUG-001 від 5ff70f36), 2026-12-02
+- [TC-306] Сервіси — Фільтр «ідентифікатор» і порожній стан — 2TEST; підміна total 0 — один рядок; «Немає даних» — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-12-02
+- [TC-307] Сервіси — Подвійний клік по «Ціна» — RRTD_10000001_1 — відкрито сервіс — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-12-02
+- [TC-308] Сервіси — Помилка customer/service — 500, повторне завантаження — маска зникає, повтор працює — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-12-02
+- [TC-309] Зміна тарифу — Реальний список тарифів — дилер угоди 10000001, 10001947 — є тарифи — файли: app/desktop/src/view/modules/customer/cChangeTariffWindow.js — blocked (total 0), 2026-12-02
+- [TC-310] Бекенд — Реальна зміна тарифу в 10000001 (лише за запитом) — POST billing_change_tar_login — бекенд приймає — файли: app/desktop/src/view/modules/customer/cChangeTariffWindow.js — blocked, 2026-12-02
+- [TC-311] nfr — «Сервіси»: швидкість і консоль — перезавантаження списку — < 3 с, без нових помилок — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-12-02
+- [TC-312] Регресія — Видалений .tariff-change-btn — пошук у коді — немає посилань — файли: app/desktop/sass/partials/common.scss — pass, 2026-12-02
+- [TC-313] Тип оплати — Реальна «Поточна оплата» — 10007645 → «Адмін. інформація» — вибраний пункт «Поточна оплата», форма не dirty — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js, app/desktop/src/view/modules/customer/customerinfo.js — pass, 2026-12-03
+- [TC-314] Тип оплати — Реальна «Авансова» — 10000001 — вибрана «Авансова» — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
+- [TC-315] Тип оплати — Реальна «Післяплата» — 10005005, 100 — вибраний пункт «Післяплата» — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js, app/desktop/src/view/modules/customer/customerinfo.js — pass, 2026-12-03 (565965b8)
+- [TC-316] Тип оплати — PUT на угоді «Післяплата» — 10005005, перехоплений PUT, «Оновити» — paymenttypeid 3 — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03 (565965b8)
+- [TC-317] Нова угода — Копіювання «Поточна» — 10007645 → «Переоформити угоду» → «+» — тип оплати 2 — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
+- [TC-318] Нова угода — Копіювання «Авансова» — 10000001, getNewAgreementPrefill — paymentTypeId 1 — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
+- [TC-319] Нова угода — Копіювання «Післяплата» — 101 → «Переоформити угоду» → «+» — тип оплати заповнений — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03 (565965b8)
+- [TC-320] Тип оплати — Вибір кожного пункту — 10000001, перехоплений PUT — paymenttypeid 2/3/1 — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js, app/desktop/src/view/modules/customer/customerinfo.js — pass, 2026-12-03
+- [TC-321] Тип оплати — Повторне «Оновити» і «Відмінити» — без змін; після незбереженого вибору — «Жодне поле не було змінено», відкат — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
+- [TC-322] Реквізити — Значення з сервера після «Оновити» — підмінений GET: trim, <b>, емодзі — форма показує серверне, не dirty — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
+- [TC-323] Реквізити — Повторне «Оновити» після перезаповнення — натиснути ще раз — PUT немає — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
+- [TC-324] Реквізити — Правка тексту під час перечитування — затримати GET, змінити поле, «Відмінити» — правка лишається, відкат до збереженого — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
+- [TC-325] Реквізити — Зміна списку під час перечитування — затримати GET, змінити «Тип оплати» — вибір лишається — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
+- [TC-326] Реквізити — Незбережений коментар під час перечитування — затримати GET, ввести коментар — лишається — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
+- [TC-327] Реквізити — Пароль під час перечитування — підмінений passwd, без правки і з правкою — перезаповнення / правка лишається — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
+- [TC-328] Реквізити — Збереження лише пароля — перехоплений PUT, повтор, «Відмінити» — один PUT, пароль новий — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
+- [TC-329] Реквізити — Помилки перечитування — 500, success:false, HTML — червоний тост, форма ціла — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
+- [TC-330] Реквізити — Закриття картки під час перечитування — 200 і 500 — без помилок і тостів — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
+- [TC-331] Реквізити — Коментар із CRLF без правок — підмінений note з \r\n, «Оновити» — форма перезаповнюється — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03 (565965b8)
+- [TC-332] Реквізити — Адреса, дилер, телефони після перезаповнення — правка телефону під час GET — нічого не затерто — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
+- [TC-333] UI — Ширина «Поточна оплата» — 10007645, 1440/1280/1100 — без обрізання — файли: app/desktop/src/view/modules/customer/customerinfo.js — pass, 2026-12-03
+- [TC-334] Бекенд — Реальне збереження реквізитів у 10000001 (лише за запитом) — реальний PUT з типом оплати — бекенд приймає, GET віддає той самий тип — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — blocked, 2026-12-03
+- [TC-335] nfr — Адмін. інформація: консоль і мережа — після сценаріїв — без нових помилок JS — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
+- [TC-336] Нова угода — Список «Тип оплати» і обов'язковість — «Пошук» → «Створити Угоду» — Авансова/Поточна/Післяплата, порожнє поле невалідне — файли: app/desktop/src/view/modules/customer/createAgreementWindow.js — pass, 2026-12-03
+- [TC-337] Нова угода — POST для кожного типу (перехоплений create_cid) — вибрати пункт, додати — paymenttypeid 1/2/3 — файли: app/desktop/src/view/modules/customer/createAgreementWindow.js — pass, 2026-12-03
+- [TC-338] Тип оплати — Варіанти abon_type з GET — підміна: регістр, «Поточна», порожньо, null, невідоме, «Післяплатна» — відомі вибрані, невідомі текстом, форма не dirty — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js, app/desktop/src/view/modules/customer/customerinfo.js — pass, 2026-12-03
+- [TC-339] Коментар — CRLF і пробіли в кінці без змін — фокус і blur — немає підтвердження і PUT — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03 (e408a1b1)
+- [TC-340] Коментар — Зміна, «Ні» та Esc — blur, відмовитись — немає PUT, «Ні» повертає текст — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
+- [TC-341] Коментар — Помилка і повтор збереження (перехоплено user_note) — 500, повтор, повторний blur — тости, без зайвого вікна — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
+- [TC-342] Коментар — Очищення — стерти, «Так» (перехоплено) — PUT note=" " — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
+- [TC-343] Коментар — Перезаповнення після «Оновити» — переноси по краях, null, <b>, емодзі, 1100 символів — форма показує серверне — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
+- [TC-344] Коментар — Правка CRLF-коментаря під час перечитування: зміна, очищення, лише пробіли — реальні правки лишаються — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
+- [TC-345] Коментар — Одиночний \r у note (підміна) — фокус і blur без змін — без вікна підтвердження — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — fail (BUG-002 від 565965b8), 2026-12-03
+- [TC-346] Коментар — «Відмінити» після збереження — змінити, «Так», «Відмінити», «Оновити» (PUT перехоплені) — лишається новий коментар — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass (виправлено в e408a1b1), 2026-12-03
+- [TC-347] Коментар — «Оновити» після збереженого коментаря — зберегти коментар (перехоплено), змінити «Коротка назва», «Оновити» — pdesc = новий коментар — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
+- [TC-348] Коментар — Порожній і «Відмінити» — стерти, «Так» (перехоплено), «Відмінити» — PUT note=" ", поле порожнє — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
+- [TC-349] Коментар — Довгий і спеціальний текст — <b>, емодзі, лапки, перенос, 1500 символів, «Відмінити» — текст без змін, поле прокручується — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js, app/desktop/sass/partials/buttons.scss — pass, 2026-12-03
+- [TC-350] Коментар — Помилка 500 і «Відмінити» — підміна PUT user_note — тост, повертається останній збережений — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — fail (BUG-009 від 6d07c086), 2026-12-04
+- [TC-351] Коментар — Відповідь 200 success:false — підміна PUT, «Так» — тост помилки, не вважається збереженим — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — fail (BUG-011 від 6d07c086), 2026-12-04
+- [TC-352] Коментар — «Відмінити» під час збереження — затримати PUT 3 с — після успіху поле показує новий коментар — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — fail (BUG-012 від 6d07c086), 2026-12-04
+- [TC-353] Коментар — Закрити картку під час збереження — затримати PUT 2 с — без помилок JS — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
+- [TC-354] (застарілий, див. TC-379) Коментар — Незбережена правка і «Відмінити» — ввести, «Відмінити», «Ні» — вікно підтвердження, повертається збережений — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-03
+- [TC-355] Коментар — Клавіатура — Shift+Enter, Enter, подвійний клік «Так», Tab — перенос, один PUT, фокус на «Відмінити», «Оновити» — файли: app/desktop/src/view/modules/customer/customerinfo.js — pass, 2026-12-03
+- [TC-356] UI — Картка «Коментарі» — 10000001, 1440 — заголовок з іконкою на рамці, поле 100px, редаговане, звичайний шрифт — файли: app/desktop/src/view/modules/customer/customerinfo.js, app/desktop/sass/partials/buttons.scss, app/desktop/sass/partials/admin-info-tab.scss — pass, 2026-12-03
+- [TC-357] UI — Вирівнювання карток і кнопок — порівняти координати країв — краї збігаються — файли: app/desktop/src/view/modules/customer/customerinfo.js — fail (BUG-013 від 6d07c086), 2026-12-04
+- [TC-358] UI — Кнопки форми під коментарями — прокрутити вниз — по центру колонки карток — файли: app/desktop/src/view/modules/customer/customerinfo.js — pass, 2026-12-03
+- [TC-359] UI — Усі 8 типів договору — вибрати без збереження, «Відмінити» — без обрізань і накладань — файли: app/desktop/src/view/modules/customer/customerinfo.js, app/desktop/sass/partials/admin-info-tab.scss — pass, 2026-12-03
+- [TC-360] Договір — Поля підписанта без підзаголовка — приватна особа без і з «Комерція», юрособа, ФОП — readOnly лише для приватної особи без комерції — файли: app/desktop/src/view/modules/customer/customerinfo.js — pass, 2026-12-03
+- [TC-361] UI — Помилки полів при щільних відступах — e-mail «QA-bad@», телефон +38067 без збереження — рамка й підказка не обрізані — файли: app/desktop/src/view/modules/customer/customerinfo.js, app/desktop/sass/partials/admin-info-tab.scss — pass, 2026-12-03
+- [TC-362] UI — Ширини 1280 і 1100 — перевірити координати — без обрізання вмісту карток — файли: app/desktop/src/view/modules/customer/customerinfo.js, app/desktop/sass/partials/admin-info-tab.scss — pass, 2026-12-03
+- [TC-363] UI — Нередагована угода 100 — перегляд «Адмін. інформація» — readOnly поля сірі, коментар білий, банер по ширині — файли: app/desktop/sass/partials/admin-info-tab.scss — pass, 2026-12-03
+- [TC-364] nfr — Адмін. інформація: консоль, мережа — після сценаріїв — без нових помилок JS, повторні запити < 3 с — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js, app/desktop/src/view/modules/customer/customerinfo.js — pass (разово 3,5–7,9 с), 2026-12-03
+- [TC-365] Бекенд — Реальне збереження коментаря в 10000001 (лише за запитом) — реальний PUT user_note, «Відмінити», F5 — коментар на сервері — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — blocked, 2026-12-03
+- [TC-366] Панель — Чиста форма — відкрити 7 угод → «Адмін. інформація» — кнопки неактивні, індикатора немає — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js, app/desktop/src/view/modules/customer/customerinfo.js — pass, 2026-12-04
+- [TC-367] Панель — Лічильник змін — змінити 1/2/4/5 полів, повернути значення — число відповідає — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-04
+- [TC-368] Панель — Відмінювання — getFieldsWord для 1…111 — «поле/поля/полів» правильно — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-04
+- [TC-369] Панель — «Відмінити» — текст, тип договору, тип оплати, область — значення відновлені — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-04
+- [TC-370] Панель — Лише пароль — setValue на 10005005, «Відмінити» — 1 поле, відкат — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-04
+- [TC-371] Панель — Збереження (перехоплено) — подвійний клік «Оновити» — один PUT, форма чиста — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-04
+- [TC-372] Панель — Помилка 500 — зберегти — вікно помилки, зміни лишаються — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-04
+- [TC-373] Панель — Вкладки і модулі — перемкнути і повернутись — панель ховається і повертається — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-04
+- [TC-374] Панель — Модальне вікно і зміна розміру — відкрити вікно — панель під маскою — файли: app/desktop/src/view/modules/customer/customerinfo.js — pass, 2026-12-04
+- [TC-375] Панель — Прокрутка і меню — прокрутити, авто-ховання меню — панель по центру колонки — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-04
+- [TC-376] Панель — Закрити картку зі змінами — закрити вкладку — без залишків і помилок — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-04
+- [TC-377] Панель — Нередагована угода 100 — відкрити — кнопки неактивні — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-04
+- [TC-378] Панель — Tab при закріпленій панелі — змінити «Контактна особа», Tab — поле у фокусі видно — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — fail (BUG-001 від 6d07c086), 2026-12-04
+- [TC-379] Коментар — Помилка 500 при чистій формі — змінити коментар, «Так» — є спосіб відновити текст — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — fail (BUG-009 від 6d07c086), 2026-12-04
+- [TC-380] Коментар — success:false і «Відмінити» під час збереження — перехоплений user_note — помилка, новий текст — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — fail (BUG-011, BUG-012 від 6d07c086), 2026-12-04
+- [TC-381] UI — Картки 1440/1280/1100/1920 — перевірити координати — підписи цілі, краї рівні — файли: app/desktop/sass/partials/admin-info-tab.scss, app/desktop/sass/partials/buttons.scss, app/desktop/sass/partials/material-fields.scss — fail (BUG-013 від 6d07c086), 2026-12-04
+- [TC-382] UI — Значення не обрізані — scrollWidth полів — «Дата підключення», «Тип оплати» повні — файли: app/desktop/sass/partials/admin-info-tab.scss — fail (BUG-002 від 6d07c086), 2026-12-04
+- [TC-383] Поля — Приклади в редагованих полях — порожні поля — приклад видно — файли: app/desktop/src/ux/unocFieldset2.js — pass, 2026-12-04
+- [TC-384] Поля — readOnly без прикладів — угода 100 — поля порожні — файли: app/desktop/src/ux/unocFieldset2.js — fail (BUG-008 від 6d07c086), 2026-12-04
+- [TC-385] Сервіси — Нові колонки на реальних даних — 10000001 — значення як в API — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-12-04
+- [TC-386] Сервіси — «Діє з/до» — підміна дат, копіювання — формат дд.мм.рр, буфер вірний — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-12-04
+- [TC-387] Сервіси — «Шв./ціна» — «невизначена», 0, <b>, копіювання — прочерк, текст — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-12-04
+- [TC-388] Відключення — Стани в таблиці — підміна addr_points — значки і підказки вірні — файли: app/desktop/src/util/PowerOutage.js, app/desktop/src/util/GridCells.js — pass, 2026-12-04
+- [TC-389] Відключення — Період через північ — підміна off_from/off_to — вміщується в колонку — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — fail (BUG-003 від 6d07c086), 2026-12-04
+- [TC-390] UI — «Сервіси» 1280/1366/1440 — перевірити прокрутку — без гортання — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — fail (BUG-010 від 6d07c086), 2026-12-04
+- [TC-391] Меню дій — Пункти і вимкнення — 4 ідентифікатори — стани і причини вірні — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js, app/desktop/sass/partials/common.scss — pass, 2026-12-04
+- [TC-392] Меню дій — Запуск дій — кожен пункт без підтвердження — свої вікна — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-04
+- [TC-393] Меню дій — Права і межі — без права видалення, висота 300 — меню в екрані, старі знищені — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-04
+- [TC-394] Меню дій — Клавіатура — Enter, стрілки, Esc, Tab — фокус у меню, Esc закриває — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — fail (BUG-004 від 6d07c086), 2026-12-04
+- [TC-395] Конфігурація — Відкриття — подвійний клік по lid 0, повторно — вікно з даними, поля скинуті — файли: app/desktop/src/view/modules/customer/cSearch.js, app/desktop/src/view/modules/customer/customerinfo/addNewBLogin.js — pass, 2026-12-04
+- [TC-396] Конфігурація — Валідація — порожнє, невалідний e-mail, пробіли — без запиту — файли: app/desktop/src/view/modules/customer/customerinfo/addNewBLogin.js — fail (BUG-005 від 6d07c086), 2026-12-04
+- [TC-397] Конфігурація — Помилки сервера — success:false, 500, HTML, Esc — вікно помилки, кнопка активна — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js, app/desktop/src/util/WaitDialog.js — pass, 2026-12-04
+- [TC-398] Конфігурація — Успіх (перехоплено) — подвійний клік «Додати» — один POST, тост — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-04
+- [TC-399] Конфігурація — Списки — клік по «Тип користувача», «Швидкість» — вантажаться — файли: app/desktop/src/view/modules/customer/customerinfo/addNewBLogin.js — pass, 2026-12-04
+- [TC-400] Бекенд — Реальне створення конфігурації (лише за запитом) — POST speeds_config — бекенд приймає — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — blocked, 2026-12-04
+- [TC-401] Точка — Відкриття вікна — зміна і повернення квартири — «Внести зміни» активна лише за змін — файли: app/desktop/src/view/modules/common/PointDataWindow.js, app/desktop/sass/partials/new-connection-window.scss — pass, 2026-12-04
+- [TC-402] Точка — Список груп і картка — підміна power_group_names — стани вірні, «ще не збережено» — файли: app/desktop/src/view/modules/common/PointDataWindow.js, app/desktop/src/util/PowerOutage.js — pass, 2026-12-04
+- [TC-403] Точка — Помилки груп — 500, success:false, порожньо, зміна області — тост або «Груп немає» — файли: app/desktop/src/view/modules/common/PointDataWindow.js — pass, 2026-12-04
+- [TC-404] Точка — Завершене відключення — підміна off_to у минулому — не «Заплановане» — файли: app/desktop/src/util/PowerOutage.js — fail (BUG-006 від 6d07c086), 2026-12-04
+- [TC-405] Точка — PUT з групою (перехоплено) — вибрати групу, зберегти — є power_group_id — файли: app/desktop/src/view/modules/common/PointDataWindow.js — pass, 2026-12-04
+- [TC-406] Точка — Помилки збереження — success:false, 500, подвійний клік — повідомлення, один PUT — файли: app/desktop/src/view/modules/common/PointDataWindow.js, app/desktop/src/util/WaitDialog.js — pass, 2026-12-04
+- [TC-407] Точка — Без store і нова точка — відкрити з консолі — PUT без групи / POST з login — файли: app/desktop/src/view/modules/common/PointDataWindow.js — pass, 2026-12-04
+- [TC-408] Адреса — «Створення вулиці» валідація — порожнє, пробіли — помилка, без POST — файли: app/desktop/src/view/modules/customer/addAddressEntryWindow.js, app/desktop/src/view/modules/customer/cAddAddressEntryWindow.js — fail (BUG-007 від 6d07c086), 2026-12-04
+- [TC-409] UI — Кнопки «+» — переоформлення, нова угода, новий ідентифікатор, «Нове включення» — новий стиль — файли: app/desktop/sass/partials/create-window.scss, app/desktop/src/view/modules/customer/createAgreementWindow.js, app/desktop/src/view/modules/customer/createBLoginWindow.js, app/desktop/src/view/modules/customer/moveToNewCidWindow.js, app/desktop/src/view/modules/tt/newConnectionWindow.js — pass, 2026-12-04
+- [TC-410] Адреса — «Створення вулиці» відповіді — 500 і успіх (перехоплено) — тост, вулиця в комбо — файли: app/desktop/src/view/modules/customer/cAddAddressEntryWindow.js — pass, 2026-12-04
+- [TC-411] Комбо — Ширина списків — відкрити у вікнах і Заявках — не виходять за екран — файли: app/desktop/overrides/form/field/ComboBox.js — pass, 2026-12-04
+- [TC-412] Заявки — Списки «Список заявок» і «Статистика» — відкрити — ширина 250 і 280 — файли: app/desktop/src/view/modules/tt/tt.js, app/desktop/src/view/modules/tt/ttStatisticGrid.js — pass, 2026-12-04
+- [TC-413] Фін. стан — Прокрутка таблиць — висоти 900/600, 60 рядків — прокрутка всередині таблиці — файли: app/desktop/src/view/modules/customer/financeState.js — pass, 2026-12-04
+- [TC-414] Заявки — Кнопки «+» з cTTNewConnection — відкрити вікно — новий стиль — файли: app/desktop/src/view/modules/tt/cTTNewConnection.js — skipped, 2026-12-04
+- [TC-415] smoke — Вхід і меню — увійти, відкрити угоди — назви модулів не обрізані — файли: app/desktop/sass/partials/common.scss — pass, 2026-12-04
+- [TC-416] nfr — Швидкість вікна точки — відкрити — запити < 3 с — файли: app/desktop/src/view/modules/common/PointDataWindow.js — fail (BUG-014 від 6d07c086), 2026-12-04
+- [TC-417] Бекенд — Реальне збереження реквізитів і точки (лише за запитом) — реальні PUT — бекенд приймає — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js, app/desktop/src/view/modules/common/PointDataWindow.js — blocked, 2026-12-04
+- [TC-418] Коментар — Відмова з повідомленням — підміна PUT user_note success:false, «Так» — тост помилки, HTML текстом, зміна лишається — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-419] Коментар — Інші помилки — success:false без message, не-JSON, 500 — «Помилка при збереженні!» — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-420] Коментар — Лічильник — набрати, повернути текст, лише пробіли — 1 поле / нічого — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-421] Коментар — «Відмінити» після помилки — натиснути — повертається збережений текст — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-422] Коментар — Успіх — зберегти (перехоплено) — кнопки неактивні — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-423] Коментар — «Оновити» після помилки — помилка збереження, «Оновити» — повтор збереження або кнопка неактивна — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass (виправлено в c04ea5d3), 2026-12-08
+- [TC-424] Коментар — «Відмінити» з фокусом у полі — набрати, «Відмінити», «Ні» — вікно підтвердження, текст повернуто — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-425] Коментар — Два поля — незбережений коментар і «Контактна особа» — «2 поля» — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-426] smoke — Вхід і угода — увійти, відкрити 10000001 — картка з вкладками — файли: app/desktop/src/controller/Viewport.js — pass, 2026-12-08
+- [TC-427] UI — Мінімальні ширини — 1440/1280/1100 — «№ угоди», дата, тип оплати не обрізані — файли: app/desktop/src/view/modules/customer/customerinfo.js — pass, 2026-12-08
+- [TC-428] Поля — readOnly без прикладів — угода 100 — поля порожні, коментар прокручується — файли: app/desktop/sass/partials/material-fields.scss — pass, 2026-12-08
+- [TC-429] Поля — readOnly і миша — клік по даті та списку — не відкриваються — файли: app/desktop/sass/partials/material-fields.scss — pass, 2026-12-08
+- [TC-430] UI — Тонкі скролбари — «Адмін. інформація», computed style — thin, повзунок при наведенні — файли: app/desktop/sass/partials/admin-info-tab.scss — pass, 2026-12-08
+- [TC-431] Конфігурація — Валідація e-mail — пробіли, порожнє, qa@ — без запиту — файли: app/desktop/src/view/modules/customer/customerinfo/addNewBLogin.js — pass, 2026-12-08
+- [TC-432] Конфігурація — Лише кома — «,» і «Додати» — помилка поля — файли: app/desktop/src/view/modules/customer/customerinfo/addNewBLogin.js, app/desktop/src/util/EmailList.js — pass (виправлено в c04ea5d3), 2026-12-08
+- [TC-433] Конфігурація — Обрізання і подвійний клік — адреси з пробілами по краях — один POST без пробілів — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-434] Адреса — Пробіли в назві — вулиця і населений пункт — помилка, без POST — файли: app/desktop/src/view/modules/customer/addAddressEntryWindow.js — pass, 2026-12-08
+- [TC-435] Адреса — Обрізання назви — пробіли по краях, апостроф (перехоплено) — sname без пробілів — файли: app/desktop/src/view/modules/customer/cAddAddressEntryWindow.js — pass, 2026-12-08
+- [TC-436] Точка — Порожній список груп — 0 груп, немає збігів — «Груп не знайдено» — файли: app/desktop/src/view/modules/common/PointDataWindow.js, app/desktop/sass/partials/common.scss — pass, 2026-12-08
+- [TC-437] Точка — Фільтр груп — підміна 2 груп, набрати «2.», Enter — група вибрана — файли: app/desktop/src/view/modules/common/PointDataWindow.js — pass, 2026-12-08
+- [TC-438] Відключення — Період через північ — локальна підміна запису — вміщується в колонку — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — pass, 2026-12-08
+- [TC-439] UI — «Сервіси» 1440/1366/1280 — перевірити прокрутку — без гортання — файли: app/desktop/src/view/modules/customer/servicesConfigurations.js — fail (BUG-002), 2026-12-08
+- [TC-440] Бекенд — Реальні записи (лише за запитом) — коментар, конфігурація, вулиця — бекенд приймає — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — blocked, 2026-12-08
+- [TC-441] Коментар — Відмова PUT реквізитів після невдалого коментаря — «Оновити» (500), «Відмінити» — зміна лишається, далі повертається серверний текст — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-442] Коментар — «Відмінити» після «Оновити», коли перечитування впало — PUT успіх, GET 500, правка поля, «Відмінити» — лишається збережений коментар — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-443] Коментар — Порожній коментар через «Оновити» — стерти, помилка user_note, «Оновити» — pdesc="", кнопки неактивні — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-444] Коментар — Коментар і поле, подвійний клік «Оновити» — один PUT з pdesc і cman, без вікна на blur — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-445] Реквізити — «Оновити» без змін — виклик обробника на чистій формі — «Жодне поле не було змінено», без PUT — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-446] Поля — Підказка помилки у колонці телефонів — 4 телефони, 1440/1280, наведення — у межах колонки, текст переноситься — файли: app/desktop/src/ux/unocFieldset2.js — pass, 2026-12-08
+- [TC-447] Поля — Підказка в широкій колонці — email, techEmail — один рядок, у межах форми — файли: app/desktop/src/ux/unocFieldset2.js — pass, 2026-12-08
+- [TC-448] Рахунок — Перевірка e-mail — «,», «;», роздільники по краях, кілька адрес — помилка або «Готово до відправки» — файли: app/desktop/src/view/modules/customer/customRahunokWindow.js — pass, 2026-12-08
+- [TC-449] Рахунок — «Надіслати рахунок» (перехоплено) — невалідні, дві адреси подвійним кліком — без POST / один POST — файли: app/desktop/src/view/modules/customer/customRahunokWindow.js — pass, 2026-12-08
+- [TC-450] Рахунок — Порожнє поле і PDF — пробіли, «Надіслати»; «,» і перевірка даних PDF — POST без to; PDF не блокується — файли: app/desktop/src/view/modules/customer/customRahunokWindow.js, cCustomRahunokWindow.js — pass, 2026-12-08
+- [TC-451] Конфігурація — Матриця «Технічний E-Mail» і перехоплений POST — порожні частини, «;», дві адреси — помилка або POST з обрізаним значенням — файли: app/desktop/src/util/EmailList.js — pass, 2026-12-08
+- [TC-452] nfr — Картка угоди: консоль — після сценаріїв — без помилок JS застосунку — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-453] Адмін. інформація — Чиста угода — відкрити 10000001 — кнопки неактивні, помилок полів немає — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-454] Телефони — Видалення основного — стерти, «Оновити» — помилка, без PUT — файли: app/desktop/src/view/modules/customer/customerinfo.js, app/desktop/src/ux/unocFieldset2.js — fail, 2026-12-08
+- [TC-455] Телефони — Дубль і виправлення іншого поля — той самий номер, змінити перший — помилка зникає — файли: app/desktop/src/view/modules/customer/customerinfo.js — pass, 2026-12-08
+- [TC-456] Телефони — Неповний номер — «Оновити» — помилка даних — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-457] Телефони — Підтвердження — Enter, Esc — скасування, без PUT — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-458] Телефони — Відмова сервера — success:false, подвійний клік — тост текстом, один PUT, відкат — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-459] Телефони — Додати й видалити — PUT перехоплено, повтор — правильне тіло, «Номери не змінено» — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-460] Адреса — Порожня область — «Оновити», «Відмінити» — помилка, рамки зникають — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js, app/desktop/src/ux/unocComboBox2.js — pass, 2026-12-08
+- [TC-461] Реквізити — Невалідні e-mail, індекс, дата — «Оновити» — перелік полів — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-462] Паспорт — Книжка — «АБ1в», 5 цифр — лише літери, помилка номера — файли: app/desktop/src/ux/unocFieldset2.js — pass, 2026-12-08
+- [TC-463] Паспорт — Книжка → ID — зберегти (перехоплено) — cpassp_seria порожня — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — fail, 2026-12-08
+- [TC-464] Реквізити — HTML, емодзі, довгий текст — PUT перехоплено — значення без псування — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-465] Договір — 8 типів — вибрати кожен — правильні картки — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-466] Договір — «Комерція» — увімкнути, «Відмінити» — поля підписанта за станом — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-467] Договір — Юрособа — порожній/короткий ЄДРПОУ, IBAN, PUT — помилки, далі правильне тіло — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-468] Договір — ФОП без ІПН — «Оновити» — помилка поля — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-469] Реквізити — Відмова збереження — returned cid -1, без message — зрозумілий текст, правка лишається — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-470] Реквізити — Порожня назва — очистити, «Оновити» — помилка, без PUT — файли: app/desktop/src/view/modules/customer/customerinfo.js — fail, 2026-12-08
+- [TC-471] Адреса — Швидкий пошук — вибрати, «Відмінити» — 4 поля заповнені й повернуті — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-472] Пароль — Показ, незбіг, «Відмінити» — локальне значення — помилка незбігу, відкат — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-473] Дилер — Текст без вибору — набрати «zzzz», Tab — старе значення — файли: app/desktop/src/view/modules/customer/customerinfo.js — pass, 2026-12-08
+- [TC-474] Списки — Tab без вибору — «Вулиця», «Місто», «Партнер»: клік, Tab — значення не змінюється — файли: app/desktop/src/view/modules/customer/customerinfo.js — fail, 2026-12-08
+- [TC-475] СМС — Вікно і шаблони — відкрити двічі, «Особ. кабінет», «Фін. стан» — одне вікно, текст заповнено — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-476] СМС — Трансліт — «ЛЬВІВ СІЛЬ» — лише латиниця — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — fail, 2026-12-08
+- [TC-477] СМС — Відмова — підміна send_sms success:false — повідомлення про помилку — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — fail, 2026-12-08
+- [TC-478] СМС — Код авторизації — натиснути обидві кнопки — дія або неактивні — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — fail, 2026-12-08
+- [TC-479] Дії з угодою — 5 вікон — відкрити, закрити — коректні значення за замовчуванням — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-480] Дії з угодою — Відновлення — 31.02, порожнє, подвійний клік (перехоплено) — без POST / один POST — файли: app/desktop/src/view/modules/customer/unsuspendAgreementWindow.js — pass, 2026-12-08
+- [TC-481] Дії з угодою — Закриття і призупинення — підтвердити (перехоплено) — дати 1 числом місяця — файли: app/desktop/src/view/modules/customer/closeAgreementWindow.js, app/desktop/src/view/modules/customer/suspendAgreementWindow.js — pass, 2026-12-08
+- [TC-482] Дії з угодою — result -1 — підміна — тост помилки, вікно відкрите — файли: app/desktop/src/view/modules/customer/cBillingOperationWindow.js — pass, 2026-12-08
+- [TC-483] Договір — Завантаження — «Завантажити договір» — 200, файл .docx — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-484] Коментар — Клавіатура на «Ні» — Tab, Enter/Space — без PUT — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-485] Коментар — «Ні» мишею — змінити, «Ні» — старий текст — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-486] UI — 1440/1280/1100 — перевірити обрізання — значення й кнопки цілі — файли: app/desktop/src/view/modules/customer/customerinfo.js — pass, 2026-12-08
+- [TC-487] Права — Угода 100 — відкрити — редагується лише коментар — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-488] nfr — Консоль і мережа — після сценаріїв — без помилок JS — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-489] Паспорт — Дата в майбутньому — 01.01.2099 — помилка — файли: app/desktop/src/ux/unocFieldset2.js — pass, 2026-12-08
+- [TC-490] Паспорт — «Відмінити» після перемикача — перемкнути, «Відмінити» — стан із сервера — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — pass, 2026-12-08
+- [TC-491] Бекенд — Реальне збереження (лише за запитом) — реальні PUT — бекенд приймає — файли: app/desktop/src/view/modules/customer/cCustomerInfo.js — blocked, 2026-12-08
+- [TC-357] UI — Вирівнювання карток (повтор) — координати країв — краї збігаються — файли: app/desktop/src/view/modules/customer/customerinfo.js — fail, 2026-12-08

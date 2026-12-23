@@ -442,12 +442,12 @@ def agent_prompt():
     return t.split("---", 2)[2].strip() if t.startswith("---") else t
 
 
-def claude_cmd(cfg, proj_dir, run_dir, shots, edit=()):
+def claude_cmd(cfg, proj_dir, run_dir, shots, edit=(), viewport="1440,900"):
     """Команда запуску агента з браузером. Писати можна лише в run_dir і файли з edit."""
     mcp = os.path.join(run_dir, ".mcp.json")
     save_json(mcp, {"mcpServers": {"playwright": {"command": find_bin("npx"), "args": [
         "-y", "@playwright/mcp@%s" % cfg.get("playwright_mcp_version", "0.0.85"), "--headless", "--isolated",
-        "--browser", cfg.get("browser", "chrome"), "--viewport-size", "1440,900", "--output-dir", shots,
+        "--browser", cfg.get("browser", "chrome"), "--viewport-size", viewport, "--output-dir", shots,
         "--image-responses", "omit"]}}})
     abs_ = lambda p: "/" + p  # noqa: E731 — правила Claude: «//» + шлях = абсолютний шлях
     allow = ["mcp__playwright", "Glob", "Grep", "Read(%s)" % abs_(os.path.join(proj_dir, "**")),
@@ -531,7 +531,7 @@ def run_check(cfg, project, changes_md="", focus="", tg=None, sha="", task=""):
     parts.append("\nЗапиши звіт у %s/report.md і скріншоти багів у %s/." % (run_dir, shots))
     prompt = "\n".join(parts)
 
-    cmd = claude_cmd(cfg, proj_dir, run_dir, shots, [knowledge, cases])
+    cmd = claude_cmd(cfg, proj_dir, run_dir, shots, [knowledge, cases], project.get("viewport") or "1440,900")
     if has_code:
         cmd[cmd.index("--disallowedTools") + 1] += "," + ",".join(code_access.deny_rules(code_dir))
 
@@ -797,7 +797,7 @@ def run_retest(cfg, project, bug_dir, bug_id=None, tg=None):
     run_dir = os.path.join(bug_dir, "retest_%s" % dt.datetime.now().strftime("%Y-%m-%d_%H%M%S"))
     shots = os.path.join(run_dir, "screenshots")
     os.makedirs(shots, exist_ok=True)
-    cmd = claude_cmd(cfg, os.path.join(PROJECTS, name), run_dir, shots)
+    cmd = claude_cmd(cfg, os.path.join(PROJECTS, name), run_dir, shots, viewport=project.get("viewport") or "1440,900")
     log("%s: перепровірка %d багів" % (name, len(targets)))
     t0 = time.time()
     save_json(RUNNING, {"project": name, "since": dt.datetime.now().isoformat(timespec="seconds"), "run_dir": run_dir,

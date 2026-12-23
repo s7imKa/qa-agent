@@ -97,6 +97,7 @@ class GitLab:
     def __init__(self, cfg):
         self.base = cfg["gitlab_url"].rstrip("/") + "/api/v4"
         self.h = {"PRIVATE-TOKEN": cfg["gitlab_token"]}
+        self.release_branch = cfg.get("release_branch")
 
     def get(self, path, **params):
         q = ("?" + urllib.parse.urlencode(params)) if params else ""
@@ -153,6 +154,25 @@ class GitLab:
                 pass
         return self.render(commits, diffs)
 
+    def release_base(self, project, head):
+        """(гілка, коміт останнього мерджу dev у неї). Дивиться main, master, stage і бере найсвіжіший мердж.
+        Гілку можна задати явно: release_branch у проєкті або config.json."""
+        pid = urllib.parse.quote(project["gitlab_path"], safe="")
+        wanted = project.get("release_branch") or self.release_branch
+        found = []
+        for branch in ([wanted] if wanted else ["main", "master", "stage"]):
+            try:
+                self.get("/projects/%s/repository/branches/%s" % (pid, urllib.parse.quote(branch, safe="")))
+                q = urllib.parse.urlencode([("refs[]", branch), ("refs[]", head)])
+                c = http("GET", "%s/projects/%s/repository/merge_base?%s" % (self.base, pid, q), self.h)
+                found.append((c.get("committed_date") or "", branch, c["id"]))
+            except urllib.error.HTTPError:
+                continue
+        if not found:
+            raise RuntimeError("не знайшов гілку %s у репозиторії" % (wanted or "main, master чи stage"))
+        _, branch, base = max(found)
+        return branch, base
+
     def task_changes(self, project, ref, key, days=120):
         """Зміни за комітами гілки, у повідомленні яких є номер задачі. (текст, кількість комітів)."""
         pid = urllib.parse.quote(project["gitlab_path"], safe="")
@@ -183,12 +203,12 @@ class GitLab:
         return "\n".join(out)
 
 
-def with_jira(cfg, gl, project, md):
+def with_jira(cfg, gl, project, md, limit=None):
     """Дописує до зміни задачі Jira, номери яких є в повідомленнях і коментарях комітів."""
     jc = jira.resolve(cfg, project)
     if not jc:
         return md
-    keys = jira.extract_keys(getattr(gl, "texts", []), jc.get("project_keys"), int(jc.get("max_tasks", 5)))
+    keys = jira.extract_keys(getattr(gl, "texts", []), jc.get("project_keys"), limit or int(jc.get("max_tasks", 5)))
     if not keys:
         return md + "\n\n## Вимоги із задач Jira\nНомерів задач у комітах не знайдено."
     docs, errors = jira.collect(jc, keys, lambda url, h: http("GET", url, h), log)
@@ -488,7 +508,10 @@ def run_check(cfg, project, changes_md="", focus="", tg=None, sha="", task=""):
         parts.append("Правила проєкту: " + project["focus"])
     if focus:
         parts.append("Фокус цього запуску: " + focus)
-    if has_code:
+    if has_code and not changes_md and focus:
+        parts.append("Код проєкту (поточний стан %s, лише читай): %s. Це НЕ зміни для перевірки: використовуй його, лише "
+                     "щоб знайти, як працює те, що в описі." % (cfg.get("branch", "dev"), code_dir))
+    elif has_code:
         parts.append("Код проєкту (коміт %s, лише читай): %s" % (sha[:8], code_dir))
     files = changed_files(changes_md)
     inline = changes_md
@@ -558,14 +581,16 @@ def run_check(cfg, project, changes_md="", focus="", tg=None, sha="", task=""):
     if tg:
         text = result_text(name, summary, answer)
         btn = [[("🏠 Меню", "m"), ("📂 Проєкт", "p:" + name)]]
-        if not (summary["found"] and tg.send_file(report, text, btn, "%s_%s.md" % (name, dt.datetime.now().strftime("%Y-%m-%d_%H%M")))):
-            tg.send(text, btn)
+        tg.send(text, btn)  # підсумок довший за підпис до файлу (1024 символи), тому окремим повідомленням
+        if summary["found"]:
+            tg.send_file(report, "📄 Звіт <b>%s</b>" % esc(name), None, "%s_%s.md" % (name, dt.datetime.now().strftime("%Y-%m-%d_%H%M")))
         if summary["found"]:
             send_bugs(cfg, tg, project, report, task)
     return report
 
 
 HISTORY_RUNS, HISTORY_BUGS = 10, 30
+RELEASE_TASKS = 40  # скільки задач Jira підтягувати в релізну перевірку
 SIMILAR_TITLE = 0.8
 PREV_RE = re.compile(r"(Раніше|Регресія)\**:\**[ \t]*`?([\w.\-]+/BUG-\d+)", re.I)
 
@@ -738,16 +763,29 @@ def save_retest(bug_dir, run_dir, ids):
 
 
 def retest_text(name, bugs, mins):
-    counts = " · ".join("%s %s: %d" % (icon, label.lower(), sum(b["retest"]["status"] == k for b in bugs))
-                        for k, (icon, label) in RETEST.items())
-    L = ["<b>%s</b> · 🔁 перепровірка · %d хв" % (esc(name), mins), counts, ""]
+    """Підсумок перепровірки: заголовок, статус, лічильники, баги, наступна дія."""
+    n = {k: sum(b["retest"]["status"] == k for b in bugs) for k in RETEST}
+    if n["not_fixed"]:
+        status = "❌ <b>Ще відтворюється: %d з %d</b>" % (n["not_fixed"], len(bugs))
+    elif n["blocked"]:
+        status = "⛔ <b>Не вдалося перевірити: %d з %d</b>" % (n["blocked"], len(bugs))
+    else:
+        status = "✅ <b>Усе виправлено</b>"
+    top = ["<b>%s</b> · 🔁 перепровірка · %d хв" % (esc(name), mins), status]
+    counts = ["<b>📊 Результат</b>", " · ".join("%s %s: %d" % (icon, label, n[k]) for k, (icon, label) in RETEST.items())]
+    L = ["<b>🐞 Баги</b>"]
     for b in bugs:
-        line = "%s <b>%s</b> %s" % (RETEST[b["retest"]["status"]][0], esc(b["id"]), esc(b["title"][:90]))
-        if visible_len("\n".join(L + [line])) > 3900:
+        line = "%s <b>%s</b> · %s" % (RETEST[b["retest"]["status"]][0], esc(b["id"]), esc(b["title"][:90]))
+        if visible_len(section(top, counts, L + [line])) > 3600:
             L.append("…решта в картках багів")
             break
         L.append(line)
-    return "\n".join(L)
+    todo = []
+    if n["not_fixed"]:
+        todo.append("• Повернути на доопрацювання %d %s." % (n["not_fixed"], plural(n["not_fixed"], "баг", "баги", "багів")))
+    if n["blocked"]:
+        todo.append("• Перевірити вручну %d %s." % (n["blocked"], plural(n["blocked"], "баг", "баги", "багів")))
+    return section(top, counts, L, ["<b>➡️ Наступна дія</b>"] + (todo or ["✅ Можна закривати задачі."]))
 
 
 def run_retest(cfg, project, bug_dir, bug_id=None, tg=None):
@@ -911,9 +949,6 @@ def bug_card(cfg, project, bug_dir, index):
     run = "%s:%s" % (project["name"], os.path.basename(bug_dir))
     ref = "%s:%s" % (run, b["id"])
     btn = []
-    if len(bugs) > 1:
-        btn.append([("◀️", "b:%s:%d" % (run, (index - 1) % len(bugs))), ("%d/%d" % (index + 1, len(bugs)), "z"),
-                    ("▶️", "b:%s:%d" % (run, (index + 1) % len(bugs)))])
     jc = jira.resolve(cfg, project)
     if b.get("jira") and jc:
         btn.append([("🔗 " + b["jira"], "%s/browse/%s" % (jc["url"].rstrip("/"), b["jira"]))])
@@ -948,12 +983,12 @@ def update_card(cfg, tg, mid, project, bug_dir, index, old_photo=False):
 
 
 def send_bugs(cfg, tg, project, report, task=""):
-    """Одна картка на всі баги прогону: стрілки гортають їх на місці."""
+    """Кожен баг прогону — окрема картка (скріншот і текст окремими повідомленнями)."""
     run_dir = os.path.dirname(report)
     if not os.path.isfile(os.path.join(run_dir, "bugs.json")):
         record_bugs(report, task)
-    if card_bugs(run_dir):
-        send_card(cfg, tg, project, run_dir)
+    for i in range(len(card_bugs(run_dir))):
+        send_card(cfg, tg, project, run_dir, i)
 
 
 def send_card(cfg, tg, project, run_dir, index=0):
@@ -1205,57 +1240,160 @@ def summarize(report):
                 cases[k] += 1
                 break
     m = re.search(r"^##\s+Резюме\s*\n+(.+?)(?:\n\n|\n##|\Z)", t, re.M | re.S)
-    return {"found": True, "bugs": bugs, "cases": cases, "summary": (m.group(1).strip() if m else "")[:350]}
+    return {"found": True, "bugs": bugs, "cases": cases, "summary": (m.group(1).strip() if m else "")[:1500]}
 
 
-def counters(s):
-    bugs = " · ".join("%s %d" % (ic, s["bugs"][k]) for k, ic in SEV if s["bugs"].get(k)) or "🟢 без багів"
+def plural(n, one, few, many):
+    """Українська форма слова для числа: 1 проблема, 2 проблеми, 5 проблем."""
+    if n % 10 == 1 and n % 100 != 11:
+        return one
+    return few if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14 else many
+
+
+def case_bar(c, width=12):
+    """Смуга результатів кейсів: 🟩 pass, 🟥 fail, 🟨 blocked. Ненульова частина має хоча б одну клітинку."""
+    parts = [(c.get("pass", 0), "🟩"), (c.get("fail", 0), "🟥"), (c.get("blocked", 0), "🟨")]
+    total = sum(n for n, _ in parts)
+    if not total:
+        return ""
+    cells = [max(1, round(width * n / total)) if n else 0 for n, _ in parts]
+    while sum(cells) > width:  # зайве знімаємо з найбільшої частини
+        cells[cells.index(max(cells))] -= 1
+    cells[cells.index(max(cells))] += width - sum(cells)
+    return "".join(ic * k for k, (_, ic) in zip(cells, parts))
+
+
+def sev_icon(bugs):
+    """Значок найважливішого бага або 🟢, якщо багів нема."""
+    return next((ic for k, ic in SEV if bugs.get(k)), "⚪") if sum(bugs.values()) else "🟢"
+
+
+def status_line(s):
+    """Загальний статус: скільки нових проблем і якої важливості."""
+    total = sum(s["bugs"].values())
+    if not total:
+        return "🟢 <b>Проблем не знайдено</b>"
+    new = (s.get("history") or {}).get("new", total)
+    sev = " · ".join("%s %d" % (k, s["bugs"][k]) for k, _ in SEV if s["bugs"].get(k))
+    if new:
+        head = "%d %s %s" % (new, plural(new, "нова", "нові", "нових"), plural(new, "проблема", "проблеми", "проблем"))
+    else:
+        head = "%d %s" % (total, plural(total, "проблема", "проблеми", "проблем"))
+    return "%s <b>%s</b>%s" % (sev_icon(s["bugs"]), head, " (%s)" % sev if sev else "")
+
+
+def metrics_lines(s):
+    """Розділ «Метрики»: покриття функціоналу і змін, коміти, кейси зі смугою."""
     c = s["cases"]
-    cover = ""
-    if s.get("files"):
-        miss = len(s.get("missing") or [])
-        cover = "\n📂 Покриття змін: %d/%d файлів%s" % (s["files"] - miss, s["files"], " ⚠️" if miss else "")
-    h = s.get("history")
-    if h and (h["repeat"] or h["gone"]):
-        bugs += "\n🆕 нових: %d · 🔁 повторних: %d · ✔️ зникли: %d" % (h["new"], h["repeat"], h["gone"])
+    L = ["<b>📊 Метрики</b>"]
     cv = s.get("coverage") or {}
     if cv.get("total"):
-        cover += "\n📊 Покриття функціоналу: %d%% (%d з %d елементів)%s" % (
-            round(100 * cv["covered"] / cv["total"]), cv["covered"], cv["total"], " ⚠️" if cv.get("todo") else "")
-    return cover.lstrip("\n") + ("\n" if cover else "") + "%s\n🧪 %d кейсів: ✅ %d · ❌ %d · ⛔ %d" % (bugs, sum(c.values()), c.get("pass", 0), c.get("fail", 0), c.get("blocked", 0))
+        L.append("Покриття функціоналу: <b>%d%%</b> (%d / %d)%s" % (
+            round(100 * cv["covered"] / cv["total"]), cv["covered"], cv["total"], " ⚠️" if cv.get("todo") else ""))
+    if s.get("files"):
+        miss = len(s.get("missing") or [])
+        L.append("Покриття змін: %d / %d файлів%s" % (s["files"] - miss, s["files"], " ⚠️" if miss else ""))
+    if found_line(s):
+        L.append(found_line(s))
+    L.append("Тест-кейсів: <b>%d</b> · ✅ %d · ❌ %d · ⛔ %d" % (
+        sum(c.values()), c.get("pass", 0), c.get("fail", 0), c.get("blocked", 0)))
+    bar = case_bar(c)
+    if bar:
+        L.append(bar)
+    return L
+
+
+def dynamics_lines(s):
+    h = s.get("history")
+    if not h:
+        return []
+    return ["<b>📈 Динаміка проблем</b>", "🆕 Нових: %d · 🔁 Повторних: %d · ✔️ Зниклих: %d" % (h["new"], h["repeat"], h["gone"])]
+
+
+def short_summary(text, limit=600):
+    """Резюме без обриву посеред слова: до останнього кінця речення в межах limit."""
+    text = (text or "").strip()
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    end = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
+    return cut[:end + 1] if end > 0 else cut.rsplit(" ", 1)[0] + "…"
+
+
+def section(*blocks):
+    """Склеює розділи повідомлення через порожній рядок, пропускаючи порожні."""
+    return "\n\n".join("\n".join(b) for b in blocks if b)
+
+
+def next_action(s, bugs):
+    """Що робити далі: виправити баги, дотестувати, або можна йти далі."""
+    todo = []
+    if bugs:
+        sev = [k for k, _ in SEV if s["bugs"].get(k)]
+        todo.append("Виправити %d %s (%s), картки нижче." % (
+            len(bugs), plural(len(bugs), "баг", "баги", "багів"), ", ".join(sev) or "без рівня"))
+    blocked = s["cases"].get("blocked", 0)
+    if blocked:
+        todo.append("Розблокувати %d %s і перепройти." % (blocked, plural(blocked, "кейс", "кейси", "кейсів")))
+    left = len((s.get("coverage") or {}).get("todo") or [])
+    if left:
+        todo.append("Дотестувати %d %s функціоналу." % (left, plural(left, "елемент", "елементи", "елементів")))
+    miss = len(s.get("missing") or [])
+    if miss:
+        todo.append("Покрити %d %s." % (miss, plural(miss, "змінений файл", "змінені файли", "змінених файлів")))
+    if not todo:
+        return "✅ Можна передавати далі."
+    return "\n".join("• " + x for x in todo)
 
 
 def result_text(name, s, answer=""):
-    head = "<b>%s</b> · %s · %d хв" % (esc(name), esc(s.get("task") or s["sha"] or "ручний"), s["minutes"])
+    """Підсумок прогону: заголовок, статус, метрики, динаміка, технічний підсумок, проблеми, наступна дія."""
+    ref = s.get("task") or s["sha"] or "ручний"
+    head = "<b>%s</b> · <code>%s</code> · %s · %d хв" % (esc(name), esc(ref), esc(s.get("date", "")), s["minutes"])
     if not s["found"]:
-        return "%s\n⚠️ Звіт не створено.\n%s" % (head, esc(answer[-600:] or "Порожня відповідь"))
+        return section([head, "⚠️ <b>Звіт не створено</b>"], ["<blockquote>%s</blockquote>" % esc(answer[-600:] or "Порожня відповідь")])
+    top = [head]
     mood = "critical" if s["bugs"].get("critical") else "bugs" if s["bugs"] else "clean" if s["cases"].get("pass") else ""
     if mood:
-        head += "\n👻 <i>%s</i>" % esc(pick(mood, s["report"]))
-    if found_line(s):
-        head += "\n🔀 Комітів: %d" % s["commits"]
-    return "%s\n%s%s" % (head, counters(s), ("\n\n" + esc(s["summary"])) if s["summary"] else "")
+        top.append("👻 <b>%s</b>" % esc(pick(mood, s["report"])))
+    top.append(status_line(s))
+    summary = short_summary(s.get("summary"))
+    bugs = card_bugs(os.path.dirname(s["report"])) if s.get("report") else []
+    problems = []
+    if bugs:
+        problems = ["<b>🐞 Виявлені проблеми</b>"]
+        for b in bugs[:10]:
+            mark = " ♻️" if b.get("regression") else " 🔁" if b.get("prev") else ""
+            problems.append("%s <b>%s</b>%s · %s" % (dict(SEV).get(b["severity"], "⚪"), esc(b["id"]), mark, esc(b["title"][:120])))
+        if len(bugs) > 10:
+            problems.append("…і ще %d" % (len(bugs) - 10))
+    return section(top, metrics_lines(s), dynamics_lines(s),
+                   ["<b>🧪 Технічний підсумок</b>", "<blockquote>%s</blockquote>" % esc(summary)] if summary else [],
+                   problems, ["<b>➡️ Наступна дія</b>", next_action(s, bugs)])
 
 
 def progress_text(name):
     """Прогрес поточного прогону з progress.json, який веде агент."""
     r = load_json(RUNNING, {})
     if r.get("project") != name:
-        return "⏳ Готую запуск…"
+        return "⏳ <b>Готую запуск…</b>"
     mins = int((dt.datetime.now() - dt.datetime.fromisoformat(r["since"])).total_seconds() // 60)
     pr = load_json(os.path.join(r.get("run_dir", ""), "progress.json"))
-    found = found_line(r) + "\n" if found_line(r) else ""
+    head = ["⏳ <b>%s</b> · %d хв" % ("Іде перепровірка" if r.get("retest") else "Іде перевірка", mins)]
+    if found_line(r):
+        head.append(found_line(r))
     try:
         total, done = int(pr["total"]), int(pr["done"])
         pct = max(0, min(100, done * 100 // total))
     except (TypeError, KeyError, ValueError, ZeroDivisionError):
-        return "%s👻 %s… · %d хв" % (found, pick("plan", r["since"]), mins)
-    text = found + "⏳ <code>%s</code> %d%%\n🧪 %d з ~%d %s · 🐞 %d · ⏱ %d хв" % (
-        "▓" * (pct // 10) + "░" * (10 - pct // 10), pct, done, total, "багів" if r.get("retest") else "кейсів",
-        int(pr.get("bugs") or 0), mins)
-    if done >= 3 and done < total:
-        text += " · лишилось ≈%d хв" % max(1, round(mins * (total - done) / done))
-    return text + ("\n<i>%s</i>" % esc(str(pr["step"])[:120]) if pr.get("step") else "")
+        return section(head, ["👻 <i>%s…</i>" % esc(pick("plan", r["since"]))])
+    what = ("баг", "баги", "багів") if r.get("retest") else ("кейс", "кейси", "кейсів")
+    L = ["<b>📊 Прогрес</b>", "<code>%s</code> <b>%d%%</b>" % ("▓" * (pct // 10) + "░" * (10 - pct // 10), pct),
+         "🧪 Пройдено: <b>%d</b> з ~%d %s · 🐞 Багів: %d" % (done, total, plural(total, *what), int(pr.get("bugs") or 0))]
+    if 3 <= done < total:
+        L.append("⏱ Лишилось ≈%d хв" % max(1, round(mins * (total - done) / done)))
+    step = ["<b>🔎 Зараз</b>", "<i>%s</i>" % esc(str(pr["step"])[:120])] if pr.get("step") else []
+    return section(head, L, step)
 
 
 def check_pipeline(cfg, gl, project, tg, gate=None):
@@ -1297,6 +1435,7 @@ class Agent:
         self.plans = {}  # проєкт -> дії очищення, які показано користувачу й ще не підтверджено
         self.screen_lock = threading.RLock()  # панель міняють кілька потоків
         self.focus = ""  # текст користувача, який чекає на підтвердження запуску
+        self.await_desc = None  # проєкт, для якого бот чекає опис «що тестувати»
 
     # --- екрани (одне повідомлення, яке редагується на місці)
     def names(self):
@@ -1310,60 +1449,47 @@ class Agent:
         return os.path.dirname(report) if report else None
 
     def screen_main(self):
-        L = ["<b>🧪 QA-агент</b>", "👻 %s: <b>%s</b>" % (esc(pick("busy", self.current + str(time.time() // 300))), esc(self.current)) if self.current
-             else "🟢 <i>%s</i>" % esc(pick("idle", str(time.time() // 600))), ""]
+        top = ["<b>🧪 QA-агент</b>"]
+        if self.current:
+            top.append("⏳ <b>%s</b> · %s" % (esc(self.current), esc(pick("busy", self.current + str(time.time() // 300)))))
+        else:
+            top.append("🟢 <b>%s</b>" % esc(pick("idle", str(time.time() // 600))))
+        rows = ["<b>📂 Проєкти</b>"]
         for n in self.names():
             s = self.last(n)
-            L.append("• <b>%s</b> — %s" % (esc(n), ("%s · %s" % (s["date"], "🐞 %d" % sum(s["bugs"].values()) if sum(s["bugs"].values()) else "🟢")) if s else "ще не тестувався"))
+            if n == self.current:
+                rows.append("⏳ <b>%s</b> · іде перевірка" % esc(n))
+            elif not s:
+                rows.append("⚪ <b>%s</b> · ще не тестувався" % esc(n))
+            else:
+                k = sum(s["bugs"].values())
+                rows.append("%s <b>%s</b> · %s · %s" % (sev_icon(s["bugs"]), esc(n), esc(s["date"]),
+                                                        "%d %s" % (k, plural(k, "проблема", "проблеми", "проблем")) if k else "без проблем"))
         btn = [[("🔎 " + n, "p:" + n) for n in self.names()[i:i + 2]] for i in range(0, len(self.names()), 2)]
-        return "\n".join(L), btn + [[("🔄 Оновити", "m")]]
-
-    def release_line(self, name, p):
-        """Плашка з релізом, який отримають нові баги в Jira. Кеш 10 хв, щоб меню не чекало на Jira."""
-        jc = jira.resolve(self.cfg, p)
-        if not jc:
-            return None
-        cache = self.__dict__.setdefault("releases", {})
-        hit = cache.get(name)
-        if not hit or time.time() - hit[0] > 600:
-            last_dir = self.last_run_dir(name)
-            tasks = load_json(os.path.join(last_dir, "run.json"), {}).get("tasks", []) if last_dir else []
-            try:
-                rel = current_release(jc, jc.get("create_project") or (jc.get("project_keys") or [""])[0], tasks)
-            except Exception as ex:
-                log("Jira реліз для меню: %s" % ex)
-                rel = None
-            hit = cache[name] = (time.time(), rel)
-        return "🚀 Реліз: <b>%s</b>" % esc(hit[1]["name"]) if hit[1] else "🚀 Реліз: <i>не визначено</i>"
+        return section(top, rows), btn + [[("🔄 Оновити", "m")]]
 
     def screen_project(self, name):
         p = find_project(self.cfg, name)
         st = load_json(os.path.join(PROJECTS, name, "state.json"), {})
         s = self.last(name)
-        L = ["<b>%s</b>" % esc(name), esc(p["url"]), "Гілка %s · коміт %s" % (esc(self.cfg.get("branch", "dev")), esc((st.get("last_sha") or "—")[:8]))]
-        release = self.release_line(name, p)
-        if release:
-            L.insert(1, release)
+        top = ["<b>%s</b> · %s · <code>%s</code>" % (esc(name), esc(self.cfg.get("branch", "dev")), esc((st.get("last_sha") or "—")[:8])),
+               esc(p["url"])]
         if self.current == name:
-            L += ["", self.queue, progress_text(name)] if self.queue else ["", progress_text(name)]
+            text = section(top, [self.queue] if self.queue else [], [progress_text(name)])
         elif s:
-            L += ["", "Останній прогін: %s · %s · %d хв" % (s["date"], esc(s["sha"] or "ручний"), s["minutes"]), counters(s)]
-            if s.get("summary"):
-                L += ["", esc(s["summary"])]
+            last = ["<b>🕓 Останній прогін</b> · %s · <code>%s</code> · %d хв" % (esc(s["date"]), esc(s.get("task") or s["sha"] or "ручний"), s["minutes"]),
+                    status_line(s)]
+            summary = short_summary(s.get("summary"), 350)
+            text = section(top, last, metrics_lines(s), dynamics_lines(s),
+                           ["<b>🧪 Технічний підсумок</b>", "<blockquote>%s</blockquote>" % esc(summary)] if summary else [])
         else:
-            L += ["", "Прогонів ще не було."]
+            text = section(top, ["⚪ <i>Прогонів ще не було.</i>"])
         if self.current == name:
-            btn = [[("🔄 Оновити", "p:" + name), ("⏹ Скасувати", "x")]]
+            btn = [[("🔄 Оновити", "p:" + name)], [("⏹ Скасувати", "x")]]
         else:
-            btn = [[("▶️ Тест", "t:" + name), ("📄 Звіт", "r:" + name)]]
-            last_dir = self.last_run_dir(name)
-            count = len(retest_targets(last_dir)) if last_dir else 0
-            if count:
-                btn.append([("🔁 Перепровірити останні баги (%d)" % count, "R:" + name)])
-            if jira.resolve(self.cfg, p):
-                btn.insert(1, [("📋 Задачі з колонки QA", "q:" + name)])
-            btn.append([("🧹 Очищення", "g:" + name)])
-        return "\n".join(L), btn + [[("◀️ Назад", "m")]]
+            btn = [[("▶️ Тест останнього пайплайна", "t:" + name)], [("✍️ Тест за описом", "D:" + name)],
+                   [("🚀 Зміни після останнього релізу", "L:" + name)], [("📄 Звіт", "r:" + name)], [("🧹 Очищення", "g:" + name)]]
+        return text, btn + [[("◀️ Назад", "m")]]
 
     def screen_qa(self, name):
         back = [("◀️ Назад", "p:" + name)]
@@ -1372,13 +1498,13 @@ class Agent:
         except Exception as ex:
             return "❌ Jira: %s" % esc(ex), [back]
         if not tasks:
-            return "<b>%s</b> · колонка QA порожня." % esc(name), [back]
-        L = ["<b>%s</b> · колонка QA: %d" % (esc(name), len(tasks)), ""]
-        L += ["• <b>%s</b> %s" % (k, esc(t[:70])) for k, t in tasks]
-        L += ["", "Задачі тестуються по черзі, кожна з окремим звітом. Усі разом — це кілька годин."]
+            return section(["<b>%s</b> · колонка QA" % esc(name), "🟢 <b>Задач немає</b>"]), [back]
+        L = section(["<b>%s</b> · колонка QA" % esc(name), "📋 <b>%d %s на перевірку</b>" % (len(tasks), plural(len(tasks), "задача", "задачі", "задач"))],
+                    ["<b>🗂 Задачі</b>"] + ["• <b>%s</b> · %s" % (esc(k), esc(t[:70])) for k, t in tasks],
+                    ["<b>➡️ Наступна дія</b>", "Обери задачу або тестуй усі. Кожна йде окремим прогоном зі своїм звітом; усі разом — кілька годин."])
         one = [(k, "k:%s:%s" % (name, k)) for k, _ in tasks]
         btn = [[("▶️ Тестувати всі (%d)" % len(tasks), "Q:" + name)]] + [one[i:i + 3] for i in range(0, len(one), 3)]
-        return "\n".join(L), btn + [back]
+        return L, btn + [back]
 
     # --- очищення старих даних (tools/cleanup.py)
     def cleanup_plan(self, name):
@@ -1398,19 +1524,20 @@ class Agent:
         except Exception as ex:
             return "❌ Очищення: %s" % esc(ex), [back]
         if not actions:
-            return "<b>%s</b> · 🧹 нема чого прибирати." % esc(name), [back]
+            return section(["<b>%s</b> · 🧹 очищення" % esc(name), "🟢 <b>Нема чого прибирати</b>"]), [back]
         self.plans[name] = actions
         proj_dir = os.path.join(PROJECTS, name)
         gone = [x for x in actions if x[0] == "delete"]
-        L = ["<b>%s</b> · 🧹 очищення" % esc(name),
-             "Видалити: %d (%s) · в архів: %d" % (len(gone), size_text(sum(path_size(x[1]) for x in gone)), len(actions) - len(gone)), ""]
+        top = ["<b>%s</b> · 🧹 очищення" % esc(name),
+               "🗑 Видалити: <b>%d</b> (%s) · 📦 в архів: <b>%d</b>" % (len(gone), size_text(sum(path_size(x[1]) for x in gone)), len(actions) - len(gone))]
+        L = ["<b>📄 Що буде зроблено</b>"]
         for action, path, reason in actions[:CLEAN_SHOWN]:
             L.append("%s <code>%s</code>\n    <i>%s</i>" % ("🗑" if action == "delete" else "📦",
                                                           esc(os.path.relpath(path, proj_dir)), esc(reason[:100])))
         if len(actions) > CLEAN_SHOWN:
             L.append("…і ще %d" % (len(actions) - CLEAN_SHOWN))
-        L += ["", "⚠️ Видалене не відновити."]
-        return "\n".join(L), [[("✅ Виконати", "G:" + name)], back]
+        return section(top, L, ["<b>➡️ Наступна дія</b>", "⚠️ Видалене не відновити. Перевір список і натисни «Виконати»."]), \
+            [[("✅ Виконати", "G:" + name)], back]
 
     def run_cleanup(self, name):
         """Виконує лише показані дії, які досі актуальні."""
@@ -1442,8 +1569,11 @@ class Agent:
             return "❌ Очищення: %s" % esc(ex), [back]
         finally:
             self.lock.release()
-        text = "<b>%s</b> · 🧹 готово\nВидалено: %d (%s) · в архів: %d" % (esc(name), done, size_text(freed), moved)
-        return text + ("\n⚠️ Не вдалось: %d (деталі в лозі)" % failed if failed else ""), [back]
+        top = ["<b>%s</b> · 🧹 очищення" % esc(name), "⚠️ <b>Готово з помилками</b>" if failed else "✅ <b>Готово</b>"]
+        res = ["<b>📊 Результат</b>", "🗑 Видалено: <b>%d</b> (%s) · 📦 в архів: <b>%d</b>" % (done, size_text(freed), moved)]
+        if failed:
+            res.append("⚠️ Не вдалось: %d (деталі в лозі)" % failed)
+        return section(top, res), [back]
 
     def start_qa(self, project, keys, extra=""):
         """Черга задач у потоці: кожна окремим прогоном. False, якщо вже зайнято."""
@@ -1482,8 +1612,8 @@ class Agent:
                         done.append("🐞 %s: багів %d" % (key, bugs) if bugs else
                                     "⚠️ %s: без багів, але %d кейсів blocked" % (key, blocked) if blocked else "✅ %s" % key)
                 if len(keys) > 1:
-                    self.tg.send("<b>%s · колонка QA</b>: перевірено %d з %d\n%s" % (name, len(done), len(keys), "\n".join(done)),
-                                 [[("🏠 Меню", "m")]])
+                    self.tg.send(section(["<b>%s</b> · колонка QA" % esc(name), "📋 <b>Перевірено %d з %d</b>" % (len(done), len(keys))],
+                                         ["<b>🗂 Задачі</b>"] + done), [[("🏠 Меню", "m")]])
                 elif done and done[0].startswith("❌"):
                     self.tg.send(done[0], [[("🏠 Меню", "m")]])
             finally:
@@ -1563,7 +1693,9 @@ class Agent:
                     index = next(i for i, b in enumerate(card_bugs(bug_dir)) if b["id"] == bug_id)
                     update_card(self.cfg, self.tg, card[0], project, bug_dir, index, card[1])
                 elif done:
-                    send_card(self.cfg, self.tg, project, bug_dir)
+                    for i, b in enumerate(card_bugs(bug_dir)):
+                        if bug_id in (None, b["id"]):
+                            send_card(self.cfg, self.tg, project, bug_dir, i)
             except Exception as ex:
                 log("перепровірка: %s" % ex)
                 self.tg.send("❌ <b>%s</b>: %s" % (esc(name), esc(ex)), [[("🏠 Меню", "m")]])
@@ -1583,6 +1715,49 @@ class Agent:
             log("GitLab diff: %s" % ex)
             return ""
 
+    def release_changes(self, project):
+        """Усі зміни dev після останнього релізу: (текст змін, коміт dev, гілка релізу, кількість комітів, ключі задач). Текст порожній, якщо змін нема."""
+        branch_dev = self.cfg.get("branch", "dev")
+        pl = self.gl.last_pipeline(project, branch_dev)
+        if not pl:
+            raise RuntimeError("на %s нема успішного пайплайна" % branch_dev)
+        branch, base = self.gl.release_base(project, pl["sha"])
+        if base == pl["sha"]:
+            return "", pl["sha"], branch, 0, []
+        md = with_jira(self.cfg, self.gl, project, self.gl.changes(project, base, pl["sha"]), limit=RELEASE_TASKS)
+        keys = re.findall(r"## Вимоги із задач Jira \(([^)]*)\)", md)
+        return md, pl["sha"], branch, commit_count(md) or 0, [k.strip() for k in keys[0].split(",")] if keys else []
+
+    def start_release(self, project):
+        """Перевірка всіх змін dev після останнього релізу. False, якщо зайнято."""
+        if not self.lock.acquire(blocking=False):
+            return False
+        self.current = project["name"]
+
+        def work():
+            try:
+                self.tg.new_run()
+                md, sha, branch, count, keys = self.release_changes(project)
+                if not md:
+                    self.tg.send("✅ <b>%s</b>: %s і %s однакові, нових змін нема." % (esc(project["name"]), esc(self.cfg.get("branch", "dev")), esc(branch)),
+                                 [[("🏠 Меню", "m")]])
+                    return
+                focus = ("РЕЛІЗНА ПЕРЕВІРКА: усі зміни %s після останнього релізу (гілка %s): %d комітів%s. "
+                         "Для кожної задачі Jira перевір усі вимоги та критерії приймання, для кожного зміненого файлу — наслідки для сайту. "
+                         "Додатково зроби регресію ключових флоу (логін, головні сторінки, форми), бо це піде на прод. "
+                         "Не скорочуй перевірку через велику кількість змін." % (self.cfg.get("branch", "dev"), branch, count,
+                                                                                 ", задачі " + ", ".join(keys) if keys else ""))
+                run_check(self.cfg, project, md, focus, self.tg, sha=sha)
+            except Exception as ex:
+                log("релізна перевірка: %s" % ex)
+                self.tg.send("❌ <b>%s</b>: %s" % (esc(project["name"]), esc(ex)), [[("🏠 Меню", "m")]])
+            finally:
+                self.close_panel()
+                self.current = None
+                self.lock.release()
+        threading.Thread(target=work, daemon=True).start()
+        return True
+
     # --- вхідні події
     def on_message(self, text):
         cmd, _, arg = text.strip().partition(" ")
@@ -1596,7 +1771,16 @@ class Agent:
                 return self.show(None, ("⏳ Зараз іде перевірка <b>%s</b>." % esc(self.current), [[("🏠 Меню", "m")]]))
             return self.show_project(None, name)
         if not text.strip() or text.startswith("/"):
+            self.await_desc = None
             return self.show(None, self.screen_main())
+        if self.await_desc:
+            name, self.await_desc = self.await_desc, None
+            p = find_project(self.cfg, name)
+            if p:
+                desc = "Тестуй СТРОГО за цим описом, нічого понад нього не перевіряй: " + text.strip()[:1000]
+                if not self.start_run(p, desc, focus_only=True):
+                    return self.show(None, ("⏳ Зараз іде перевірка <b>%s</b>." % esc(self.current), [[("🏠 Меню", "m")]]))
+                return self.show_project(None, name)
         return self.on_tasks(text) or self.ask_focus(text.strip())
 
     def on_tasks(self, text):
@@ -1632,6 +1816,8 @@ class Agent:
         kind, _, name = data.partition(":")
         p = find_project(self.cfg, name) if name else None
         note = ""
+        if kind != "D":
+            self.await_desc = None
         if kind in ("m", "p", "g", "G"):
             self.watch = None
         if kind == "m":
@@ -1643,6 +1829,13 @@ class Agent:
                 note = "Запущено"
             else:
                 note = "Зайнято: іде %s" % self.current
+            self.show_project(mid, name)
+        elif kind == "D" and p:
+            self.await_desc = name
+            return self.show(mid, ("✍️ <b>%s</b>\nНапиши одним повідомленням, що саме треба протестувати. "
+                                   "Агент перевірить тільки це." % esc(name), [[("✖️ Скасувати", "p:" + name)]]))
+        elif kind == "L" and p:
+            note = "Запущено" if self.start_release(p) else "Зайнято: іде %s" % self.current
             self.show_project(mid, name)
         elif kind == "F" and p:
             if not self.focus:

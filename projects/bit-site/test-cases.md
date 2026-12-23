@@ -1,0 +1,11 @@
+# Тест-кейси bit-site
+- [TC-001] Smoke — / відкривається, 1 H1, шапка/футер, консоль чиста — елемент: docker-compose.yml:10 — pass, 2026-12-21
+- [TC-002] Smoke — /tariffs — pass, 2026-12-21
+- [TC-003] Smoke — /television — pass, 2026-12-21
+- [TC-004] Smoke — /coverage — pass, 2026-12-21
+- [TC-005] Smoke — /technical-works — pass, 2026-12-21
+- [TC-006] Smoke — /support — pass, 2026-12-21
+- [TC-007] Smoke — /support/faq/internet-not-working — pass, 2026-12-21
+- [TC-008] Smoke — /news — pass, 2026-12-21
+- [TC-009] Smoke — /payment — pass, 2026-12-21
+- [TC-010] nfr — без >=400, помилок консолі, гор. скролу на 9 сторінках — pass, 2026-12-21

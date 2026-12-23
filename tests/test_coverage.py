@@ -45,12 +45,12 @@ class Coverage(unittest.TestCase):
     def test_missing_file(self):
         self.assertEqual(w.coverage("/nonexistent/report.md")["total"], 0)
 
-    def test_counters_show_percent(self):
+    def test_metrics_show_percent(self):
         s = {"bugs": {}, "cases": {"pass": 1}, "coverage": {"total": 5, "covered": 2, "todo": ["x"]}}
-        self.assertIn("📊 Покриття функціоналу: 40% (2 з 5 елементів) ⚠️", w.counters(s))
+        self.assertIn("Покриття функціоналу: <b>40%</b> (2 / 5) ⚠️", w.metrics_lines(s))
 
-    def test_counters_without_coverage(self):
-        self.assertNotIn("Покриття функціоналу", w.counters({"bugs": {}, "cases": {}}))
+    def test_metrics_without_coverage(self):
+        self.assertNotIn("Покриття функціоналу", "\n".join(w.metrics_lines({"bugs": {}, "cases": {}})))
 
 
 if __name__ == "__main__":

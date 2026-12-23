@@ -1,0 +1,28 @@
+{
+  "found": true,
+  "bugs": {},
+  "cases": {
+    "pass": 10,
+    "fail": 0,
+    "blocked": 0
+  },
+  "summary": "Зміна лише в `docker-compose.yml` (прив'язка порту 5174 до 192.168.23.14 замість 127.0.0.1). Це конфіг інфраструктури, без змін коду застосунку. На dev (https://site-dev.bit.uar.net) усі 9 smoke-сторінок відкриваються (200), по одному H1, шапка й футер на місці, помилок консолі й відповідей >= 400 нема, горизонтального скролу нема.\n0 багів. Кейсів:",
+  "history": {
+    "new": 0,
+    "repeat": 0,
+    "gone": 0
+  },
+  "coverage": {
+    "total": 11,
+    "covered": 11,
+    "todo": []
+  },
+  "files": 1,
+  "missing": [],
+  "task": "",
+  "commits": 1,
+  "date": "21.12 15:49",
+  "sha": "f93136df",
+  "minutes": 1,
+  "report": "/Users/sergey/Work/qa-agent/projects/bit-site/reports/2026-12-21_1548_f93136df/report.md"
+}

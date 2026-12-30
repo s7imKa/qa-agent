@@ -230,10 +230,14 @@ def jira_search(jc, jql, fields="summary", limit=50):
     return r.get("issues", [])
 
 
-def qa_tasks(jc):
-    """Задачі проєкту в статусі колонки QA: [(ключ, назва)]."""
+def dev_status(jc):
+    return jc.get("dev_status", "In Progress")
+
+
+def qa_tasks(jc, status=None):
+    """Задачі проєкту в заданому статусі (типово колонка QA): [(ключ, назва)]."""
     keys = jc.get("project_keys") or []
-    jql = 'status = "%s"' % jc.get("qa_status", "QA")
+    jql = 'status = "%s"' % (status or jc.get("qa_status", "QA"))
     if keys:
         jql = "project in (%s) AND %s" % (",".join(keys), jql)
     return [(i["key"], i["fields"].get("summary", "")) for i in jira_search(jc, jql + " ORDER BY updated DESC")]
@@ -472,6 +476,62 @@ def claude_ask(cmd, run_dir, text):
     return res
 
 
+def start_services(project):
+    """Піднімає допоміжні сервіси проєкту (напр. симулятор станції) перед тестом.
+    project["services"] = {"cwd", "cmd": [...], "wait_url", "timeout"}. Повертає текст помилки або "" якщо все працює."""
+    sv = project.get("services")
+    if not sv:
+        return ""
+    for url in sv.get("require_urls", []):  # напр. кабінет доступний лише з VPN
+        try:
+            code = urllib.request.urlopen(url, timeout=10).status
+        except urllib.error.HTTPError as ex:
+            code = ex.code
+        except Exception as ex:
+            return "%s недоступний (%s): увімкни VPN" % (url, ex)
+        if code in (401, 403) or code >= 500:
+            return "%s відповів %s: перевір VPN" % (url, code)
+    timeout = int(sv.get("timeout", 180))
+    wait_url = sv.get("wait_url")
+
+    def up():
+        if not wait_url:
+            return False
+        try:
+            return urllib.request.urlopen(wait_url, timeout=3).status < 500
+        except urllib.error.HTTPError as ex:
+            return ex.code < 500
+        except Exception:
+            return False
+
+    if up():
+        return ""
+    cmd = list(sv["cmd"])
+    try:
+        cmd[0] = find_bin(cmd[0])
+    except SystemExit as ex:
+        return str(ex)
+    cwd = os.path.expanduser(sv.get("cwd", "."))
+    deadline = time.time() + timeout
+    opened = False
+    while True:
+        r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=max(30, deadline - time.time()))
+        if r.returncode == 0:
+            break
+        err = ((r.stderr or "") + (r.stdout or ""))[-300:]
+        if not opened and "daemon" in err.lower() and sys.platform == "darwin":
+            opened = True  # Docker Desktop не запущений
+            subprocess.run(["open", "-a", "Docker"])
+        if time.time() > deadline:
+            return "не вдалося запустити %s: %s" % (" ".join(sv["cmd"]), err.strip())
+        time.sleep(5)
+    while time.time() < deadline:
+        if not wait_url or up():
+            return ""
+        time.sleep(2)
+    return "сервіс не відповів за %d с: %s" % (timeout, wait_url)
+
+
 def login_line(project):
     login = project.get("login")
     return "Логін: %s / пароль: %s (пароль не пиши у звіт)" % (login.get("username"), login.get("password")) if login else ""
@@ -497,11 +557,17 @@ def run_check(cfg, project, changes_md="", focus="", tg=None, sha="", task=""):
             log("%s: код недоступний: %s" % (name, ex))
     has_code = os.path.isdir(code_dir)
 
+    svc_err = start_services(project)
+    if svc_err:
+        log("%s: сервіси: %s" % (name, svc_err))
     parts = ["Проєкт: %s" % name, "URL: %s" % project["url"], "RUN_DIR: %s" % run_dir,
              "Карта проєкту: %s (прочитай; нові факти дописуй у кінець)" % knowledge,
              "Тест-кейси проєкту: %s (прочитай перед плануванням; після прогону онови)" % cases]
     if login_line(project):
         parts.append(login_line(project))
+    if svc_err:
+        parts.append("УВАГА: допоміжні сервіси не запустилися (%s). Кейси, що потребують їх, познач blocked і опиши причину; "
+                     "це не баг сайту." % svc_err)
     if project.get("smoke_pages"):
         parts.append("Сторінки для smoke: " + ", ".join(project["smoke_pages"]))
     if project.get("focus"):
@@ -1386,13 +1452,15 @@ def progress_text(name):
         total, done = int(pr["total"]), int(pr["done"])
         pct = max(0, min(100, done * 100 // total))
     except (TypeError, KeyError, ValueError, ZeroDivisionError):
+        if pr and pr.get("step"):  # підготовка до кейсів (станція, порти, симулятор): total ще невідомий
+            return section(head, ["<b>🔎 Зараз</b>", "<i>%s</i>" % esc(str(pr["step"])[:160])])
         return section(head, ["👻 <i>%s…</i>" % esc(pick("plan", r["since"]))])
     what = ("баг", "баги", "багів") if r.get("retest") else ("кейс", "кейси", "кейсів")
     L = ["<b>📊 Прогрес</b>", "<code>%s</code> <b>%d%%</b>" % ("▓" * (pct // 10) + "░" * (10 - pct // 10), pct),
          "🧪 Пройдено: <b>%d</b> з ~%d %s · 🐞 Багів: %d" % (done, total, plural(total, *what), int(pr.get("bugs") or 0))]
     if 3 <= done < total:
         L.append("⏱ Лишилось ≈%d хв" % max(1, round(mins * (total - done) / done)))
-    step = ["<b>🔎 Зараз</b>", "<i>%s</i>" % esc(str(pr["step"])[:120])] if pr.get("step") else []
+    step = ["<b>🔎 Зараз</b>", "<i>%s</i>" % esc(str(pr["step"])[:160])] if pr.get("step") else []
     return section(head, L, step)
 
 
@@ -1488,22 +1556,28 @@ class Agent:
             btn = [[("🔄 Оновити", "p:" + name)], [("⏹ Скасувати", "x")]]
         else:
             btn = [[("▶️ Тест останнього пайплайна", "t:" + name)], [("✍️ Тест за описом", "D:" + name)],
-                   [("🚀 Зміни після останнього релізу", "L:" + name)], [("📄 Звіт", "r:" + name)], [("🧹 Очищення", "g:" + name)]]
-        return text, btn + [[("◀️ Назад", "m")]]
+                   [("🚀 Зміни після останнього релізу", "L:" + name)], [("📄 Звіт", "r:" + name)],
+                   ([("🐞 Баги останньої перевірки", "B:" + name)] if s and sum(s["bugs"].values()) else []),
+                   [("🧹 Очищення", "g:" + name)]]
+            if jira.resolve(self.cfg, p):
+                btn.insert(1, [("📋 Задачі In Progress", "s:" + name)])
+        return text, [row for row in btn if row] + [[("◀️ Назад", "m")]]
 
-    def screen_qa(self, name):
+    def screen_qa(self, name, dev=False):
         back = [("◀️ Назад", "p:" + name)]
         try:
-            tasks = qa_tasks(jira.resolve(self.cfg, find_project(self.cfg, name)))
+            jc = jira.resolve(self.cfg, find_project(self.cfg, name))
+            column = dev_status(jc) if dev else "QA"
+            tasks = qa_tasks(jc, column if dev else None)
         except Exception as ex:
             return "❌ Jira: %s" % esc(ex), [back]
         if not tasks:
-            return section(["<b>%s</b> · колонка QA" % esc(name), "🟢 <b>Задач немає</b>"]), [back]
-        L = section(["<b>%s</b> · колонка QA" % esc(name), "📋 <b>%d %s на перевірку</b>" % (len(tasks), plural(len(tasks), "задача", "задачі", "задач"))],
+            return section(["<b>%s</b> · колонка %s" % (esc(name), esc(column)), "🟢 <b>Задач немає</b>"]), [back]
+        L = section(["<b>%s</b> · колонка %s" % (esc(name), esc(column)), "📋 <b>%d %s на перевірку</b>" % (len(tasks), plural(len(tasks), "задача", "задачі", "задач"))],
                     ["<b>🗂 Задачі</b>"] + ["• <b>%s</b> · %s" % (esc(k), esc(t[:70])) for k, t in tasks],
                     ["<b>➡️ Наступна дія</b>", "Обери задачу або тестуй усі. Кожна йде окремим прогоном зі своїм звітом; усі разом — кілька годин."])
         one = [(k, "k:%s:%s" % (name, k)) for k, _ in tasks]
-        btn = [[("▶️ Тестувати всі (%d)" % len(tasks), "Q:" + name)]] + [one[i:i + 3] for i in range(0, len(one), 3)]
+        btn = [[("▶️ Тестувати всі (%d)" % len(tasks), ("S:" if dev else "Q:") + name)]] + [one[i:i + 3] for i in range(0, len(one), 3)]
         return L, btn + [back]
 
     # --- очищення старих даних (tools/cleanup.py)
@@ -1575,7 +1649,7 @@ class Agent:
             res.append("⚠️ Не вдалось: %d (деталі в лозі)" % failed)
         return section(top, res), [back]
 
-    def start_qa(self, project, keys, extra=""):
+    def start_qa(self, project, keys, extra="", column="QA"):
         """Черга задач у потоці: кожна окремим прогоном. False, якщо вже зайнято."""
         if not self.lock.acquire(blocking=False):
             return False
@@ -1612,7 +1686,7 @@ class Agent:
                         done.append("🐞 %s: багів %d" % (key, bugs) if bugs else
                                     "⚠️ %s: без багів, але %d кейсів blocked" % (key, blocked) if blocked else "✅ %s" % key)
                 if len(keys) > 1:
-                    self.tg.send(section(["<b>%s</b> · колонка QA" % esc(name), "📋 <b>Перевірено %d з %d</b>" % (len(done), len(keys))],
+                    self.tg.send(section(["<b>%s</b> · колонка %s" % (esc(name), esc(column)), "📋 <b>Перевірено %d з %d</b>" % (len(done), len(keys))],
                                          ["<b>🗂 Задачі</b>"] + done), [[("🏠 Меню", "m")]])
                 elif done and done[0].startswith("❌"):
                     self.tg.send(done[0], [[("🏠 Меню", "m")]])
@@ -1854,6 +1928,17 @@ class Agent:
             else:
                 note = "Зайнято: іде %s" % self.current
             self.show_project(mid, name)
+        elif kind == "B" and p:
+            last_dir = self.last_run_dir(name)
+            if not last_dir or not os.path.isdir(last_dir):
+                note = "Прогонів ще не було"
+            else:
+                try:
+                    send_bugs(self.cfg, self.tg, p, os.path.join(last_dir, "report.md"))
+                    note = "" if card_bugs(last_dir) else "У останньому прогоні багів немає"
+                except Exception as ex:
+                    log("%s %s: %s" % (kind, name, ex))
+                    note = str(ex)[:190]
         elif kind == "v":
             parts = name.split(":")  # проєкт:прогін:баг
             pr = find_project(self.cfg, parts[0])
@@ -1899,15 +1984,20 @@ class Agent:
         elif kind == "q" and p:
             self.tg.answer(cb["id"])
             return self.show(mid, self.screen_qa(name))
-        elif kind in ("Q", "k"):
+        elif kind == "s" and p:
+            self.tg.answer(cb["id"])
+            return self.show(mid, self.screen_qa(name, dev=True))
+        elif kind in ("Q", "S", "k"):
             pname, _, key = name.partition(":")
             pr = find_project(self.cfg, pname)
             if pr:
                 try:
-                    keys = [key] if key else [k for k, _ in qa_tasks(jira.resolve(self.cfg, pr))]
+                    jc = jira.resolve(self.cfg, pr)
+                    column = dev_status(jc) if kind == "S" else "QA"
+                    keys = [key] if key else [k for k, _ in qa_tasks(jc, column if kind == "S" else None)]
                     if not keys:
-                        note = "У колонці QA порожньо"
-                    elif self.start_qa(pr, keys):
+                        note = "У колонці %s порожньо" % column
+                    elif self.start_qa(pr, keys, column=column):
                         note = "Запущено: %d" % len(keys)
                     else:
                         note = "Зайнято: іде %s" % self.current

@@ -474,3 +474,12 @@
 - Грід «Виклик спеціаліста» рендерить не всі рядки: перед подвійним кліком викликати grid.ensureVisible(record) за полем tr_list_id
 - Для дій з візитом: 595307 і 595308 (статус 1) мають усі три кнопки активні
 - Дати у вікнах дій візиту задавати field.setValue(date) (поле editable:false)
+
+## Знайдено агентом (2026-12-28, коміт f678bc0d)
+- 2026-12-28 12:05–12:06 UTC dev віддавав 403 Forbidden (nginx/1.10.3), тестування не відбулось
+
+## Знайдено агентом (2026-12-29, коміт 4e610a95)
+- Бекенд /ej/tbls/olt_graphs приймає days 1–31; реальні порти: nova-ukrainka-olt.rv.uar.net EPON0/2:42 і EPON0/2, zarichne-olt.rv.uar.net EPON0/1:9 (host/port дає GET /ej/tbls/users_interfaces?lid=274768 або 278338)
+- Перепідключення live-сокета в тестах: context.setOffline(true/false) викликає resync
+- «Нові включення» порожні для maks1234: у page.route прибрати unoc_user_responsible і дати from_d/to_d у форматі Y-m-d
+- Викликів і включень по угоді 10000001 на dev немає
